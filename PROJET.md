@@ -151,3 +151,6 @@ Onglet « Recette » renommé « Accueil ». Appel rapide des ingrédients (malt
 
 ## v0.38
 Réglages de calibrage de l’amertume (onglet Réglages) : bonus granulés, bonus du premier moût, densité utilisée dans Tinseth (initiale, moyenne, avant ébullition), avec réglages « BeerSmith », « Little Bock (approx.) » et « Brewfather (approx.) » ajustés sur une recette comparée. Onglet Stock : lots de malts (kg) et de houblons (g) avec EBC ou AA, date d’achat, quantité initiale, retrait, solde ; retrait automatique de la recette en cours (premier entré, premier sorti). Stock et réglages inclus dans la sauvegarde.
+
+## v0.39
+Stock simplifié : une colonne Quantité (la quantité en stock, modifiable), un champ Retrait avec bouton Retirer (ou Entrée) qui soustrait de la quantité, bouton ↶ pour annuler le dernier retrait, historique conservé par ligne, case « Masquer les lots épuisés ». Colonne Solde supprimée. Les anciens lots sont convertis (quantité = initiale moins retrait).

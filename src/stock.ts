@@ -1,26 +1,40 @@
-/** Stock de malts (en kg) et de houblons (en g) : une ligne par achat, avec retraits et solde. */
+/** Stock de malts (en kg) et de houblons (en g) : une ligne par achat, avec la quantité en stock et l’historique des retraits. */
 import type { RecipeState } from './library';
 
-export interface Lot { id: string; ingredientId: string; name: string; value: string; date: string; initial: string; withdrawn: string }
+export interface Withdrawal { date: string; amount: number }
+export interface Lot { id: string; ingredientId: string; name: string; value: string; date: string; quantity: string; log: Withdrawal[] }
 export interface Stock { malts: Lot[]; hops: Lot[] }
 export const STOCK_KEY = 'brasserie-open:stock';
 
 const num = (s: string) => parseFloat(String(s).replace(',', '.'));
 const fmtNum = (x: number, d: number) => String(Math.round(x * 10 ** d) / 10 ** d).replace('.', ',');
 const str = (v: unknown) => (typeof v === 'string' ? v : '');
+const today = () => new Date().toISOString().slice(0, 10);
 
 export const newLot = (): Lot => ({
-  id: Math.random().toString(36).slice(2, 9), ingredientId: '', name: '', value: '',
-  date: new Date().toISOString().slice(0, 10), initial: '', withdrawn: '',
+  id: Math.random().toString(36).slice(2, 9), ingredientId: '', name: '', value: '', date: today(), quantity: '', log: [],
 });
 
-/** Solde d’une ligne : quantité initiale moins retraits. */
-export const balance = (l: Lot): number => (num(l.initial) || 0) - (num(l.withdrawn) || 0);
+/** Quantité actuellement en stock. */
+export const quantity = (l: Lot): number => num(l.quantity) || 0;
+/** Total déjà retiré de cette ligne. */
+export const removed = (l: Lot): number => l.log.reduce((s, w) => s + w.amount, 0);
 
-function cleanLots(x: unknown): Lot[] {
+/** Remet les données à plat. Les anciens lots (quantité initiale et retrait) sont convertis : quantité = initiale moins retrait. */
+export function cleanLots(x: unknown): Lot[] {
   return (Array.isArray(x) ? (x as Record<string, unknown>[]) : [])
     .filter((l) => l && typeof l === 'object' && typeof l.id === 'string')
-    .map((l) => ({ id: l.id as string, ingredientId: str(l.ingredientId), name: str(l.name), value: str(l.value), date: str(l.date), initial: str(l.initial), withdrawn: str(l.withdrawn) }));
+    .map((l) => {
+      const old = l.quantity === undefined;
+      const initial = num(str(l.initial)) || 0, withdrawn = num(str(l.withdrawn)) || 0;
+      const log = Array.isArray(l.log)
+        ? (l.log as Record<string, unknown>[]).filter((w) => w && typeof w.amount === 'number' && Number.isFinite(w.amount)).map((w) => ({ date: str(w.date), amount: w.amount as number }))
+        : old && withdrawn > 0 ? [{ date: '', amount: withdrawn }] : [];
+      return {
+        id: l.id as string, ingredientId: str(l.ingredientId), name: str(l.name), value: str(l.value), date: str(l.date),
+        quantity: old ? fmtNum(Math.max(0, initial - withdrawn), 3) : str(l.quantity), log,
+      };
+    });
 }
 
 export function loadStock(): Stock {
@@ -36,13 +50,27 @@ export function saveStock(s: Stock): void {
   try { localStorage.setItem(STOCK_KEY, JSON.stringify(s)); } catch { /* stockage indisponible */ }
 }
 
+/** Retire une quantité d’une ligne, sans descendre sous zéro ; garde la trace du retrait. */
+export function withdraw(lot: Lot, amount: number, decimals: number, date = today()): { lot: Lot; taken: number } {
+  const taken = Math.min(quantity(lot), amount);
+  if (!(taken > 0)) return { lot, taken: 0 };
+  return { lot: { ...lot, quantity: fmtNum(quantity(lot) - taken, decimals), log: [...lot.log, { date, amount: taken }] }, taken };
+}
+
+/** Annule le dernier retrait d’une ligne. */
+export function undoWithdrawal(lot: Lot, decimals: number): Lot {
+  const last = lot.log[lot.log.length - 1];
+  if (!last) return lot;
+  return { ...lot, quantity: fmtNum(quantity(lot) + last.amount, decimals), log: lot.log.slice(0, -1) };
+}
+
 export interface Need { ingredientId: string; amount: number }
 
 /**
  * Retire des quantités du stock en commençant par les achats les plus anciens (premier entré, premier sorti).
  * Renvoie de nouvelles lignes (celles d’origine ne sont pas modifiées) et ce qui manque.
  */
-export function deduct(lots: Lot[], needs: Need[], decimals: number): { lots: Lot[]; missing: Need[] } {
+export function deduct(lots: Lot[], needs: Need[], decimals: number, date = today()): { lots: Lot[]; missing: Need[] } {
   const out = lots.map((l) => ({ ...l }));
   const total = new Map<string, number>();
   for (const n of needs) if (n.ingredientId && n.amount > 0) total.set(n.ingredientId, (total.get(n.ingredientId) ?? 0) + n.amount);
@@ -51,12 +79,10 @@ export function deduct(lots: Lot[], needs: Need[], decimals: number): { lots: Lo
     let rest = amount;
     const mine = out.filter((l) => l.ingredientId === id).sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999'));
     for (const l of mine) {
-      const free = balance(l);
       if (rest <= 0) break;
-      if (free <= 0) continue;
-      const take = Math.min(free, rest);
-      l.withdrawn = fmtNum((num(l.withdrawn) || 0) + take, decimals);
-      rest -= take;
+      const r = withdraw(l, rest, decimals, date);
+      Object.assign(l, r.lot);
+      rest -= r.taken;
     }
     if (rest > 1e-9) missing.push({ ingredientId: id, amount: rest });
   }

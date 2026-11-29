@@ -15,19 +15,24 @@ function type(input: HTMLInputElement, value: string) {
 const click = (el: Element) => el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
 
 describe('onglet Stock', () => {
-  it('ajoute un lot de malt et calcule le solde', async () => {
+  it('retire une quantité du stock, puis annule le retrait', async () => {
     const host = document.createElement('div');
     document.body.appendChild(host);
     const root = createRoot(host);
     await act(async () => { root.render(<StockTab recipe={defaultRecipe()} />); });
+    expect(host.textContent).not.toContain('Solde');
     const add = [...host.querySelectorAll('button')].filter((b) => b.textContent === '+ Lot')[0];
     await act(async () => { click(add); });
-    await act(async () => { type(host.querySelector<HTMLInputElement>('input[aria-label="Quantité initiale"]')!, '25'); });
-    await act(async () => { type(host.querySelector<HTMLInputElement>('input[aria-label="Retrait"]')!, '4,5'); });
-    expect(host.querySelector('output[aria-label="Solde"]')!.textContent).toBe('20,5');
-    expect(host.textContent).toContain('Total du solde : 20,5 kg');
-    expect(host.textContent).toContain('Quantité initiale (kg)');
-    expect(host.textContent).toContain('Quantité initiale (g)');
+    const qty = () => host.querySelector<HTMLInputElement>('input[aria-label="Quantité"]')!;
+    const out = () => host.querySelector<HTMLInputElement>('input[aria-label="Retrait"]')!;
+    await act(async () => { type(qty(), '25'); });
+    await act(async () => { type(out(), '4,5'); });
+    await act(async () => { click([...host.querySelectorAll('button')].find((b) => b.textContent === 'Retirer')!); });
+    expect(qty().value).toBe('20,5');
+    expect(out().value).toBe('');
+    expect(host.textContent).toContain('Total en stock : 20,5 kg');
+    await act(async () => { click(host.querySelector('button[aria-label="Annuler le dernier retrait"]')!); });
+    expect(qty().value).toBe('25');
     await act(async () => { root.unmount(); });
   });
 });
