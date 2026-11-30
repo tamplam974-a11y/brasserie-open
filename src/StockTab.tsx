@@ -41,6 +41,7 @@ function Lots(p: {
           return (
             <div className={empty ? 'row stk spent' : 'row stk'} key={l.id}>
               <Picker label={`${p.title} : nom`} items={p.items} value={l.ingredientId}
+                freeText={l.name} onFree={(text) => update(i, { ingredientId: '', name: text })}
                 onPick={(id) => update(i, { ingredientId: id, name: p.items.find((x) => x.id === id)?.name ?? '', value: p.defaultValue(id) })} />
               <input aria-label={p.valueLabel} inputMode="decimal" value={l.value} onChange={(e) => update(i, { value: e.target.value })} />
               <input type="date" aria-label="Date d’achat" value={l.date} onChange={(e) => update(i, { date: e.target.value })} />

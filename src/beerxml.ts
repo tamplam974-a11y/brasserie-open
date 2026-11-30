@@ -18,7 +18,7 @@ function recipeXml(d: RecipeState): string {
   const r = compute(d);
   const { water, strikeC } = computeWater(d);
   const style = STYLES.find((s) => s.id === d.styleId);
-  const yeast = YEASTS.find((y) => y.id === d.yeastId) ?? YEASTS[0];
+  const yeast = YEASTS.find((y) => y.id === d.yeastId);
   const ferm = d.mrows.map((m) => {
     const k = MALTS.find((x) => x.id === m.id);
     if (!k) return '';
@@ -31,9 +31,9 @@ function recipeXml(d: RecipeState): string {
     const time = h.use === 'dryhop' ? '0' : fix(num(h.min) || 0, 0);
     return `<HOP>${t('NAME', k.name)}${t('VERSION', 1)}${t('ALPHA', fix(num(h.aa) || 0, 2))}${t('AMOUNT', fix((num(h.grams) || 0) / 1000))}${t('USE', USE_OUT[h.use])}${t('TIME', time)}${h.use === 'hopstand' ? t('X_TEMP', fix(num(h.temp) || 0, 0)) : ''}</HOP>`;
   }).join('');
-  const temps = /(\d+)\D+(\d+)/.exec(yeast.tempC);
-  const liquid = yeast.brand === 'Wyeast' || yeast.brand === 'White Labs';
-  const yeastXml = `<YEAST>${t('NAME', yeast.name)}${t('VERSION', 1)}${t('TYPE', yeast.lager ? 'Lager' : 'Ale')}${t('FORM', liquid ? 'Liquid' : 'Dry')}${t('AMOUNT', liquid ? '0.1' : '0.011')}${t('ATTENUATION', fix(yeast.attenuationPct, 1))}${temps ? t('MIN_TEMPERATURE', temps[1]) + t('MAX_TEMPERATURE', temps[2]) : ''}</YEAST>`;
+  const temps = yeast ? /(\d+)\D+(\d+)/.exec(yeast.tempC) : null;
+  const liquid = yeast?.brand === 'Wyeast' || yeast?.brand === 'White Labs';
+  const yeastXml = !yeast ? '' : `<YEAST>${t('NAME', yeast.name)}${t('VERSION', 1)}${t('TYPE', yeast.lager ? 'Lager' : 'Ale')}${t('FORM', liquid ? 'Liquid' : 'Dry')}${t('AMOUNT', liquid ? '0.1' : '0.011')}${t('ATTENUATION', fix(yeast.attenuationPct, 1))}${temps ? t('MIN_TEMPERATURE', temps[1]) + t('MAX_TEMPERATURE', temps[2]) : ''}</YEAST>`;
   const steps = d.mash.map((s, i) =>
     `<MASH_STEP>${t('NAME', s.name || 'Palier')}${t('VERSION', 1)}${t('TYPE', 'Infusion')}${t('STEP_TEMP', fix(num(s.temp) || 0, 1))}${t('STEP_TIME', fix(num(s.min) || 0, 0))}${i === 0 && water ? t('INFUSE_AMOUNT', fix(water.strikeL, 1)) : ''}</MASH_STEP>`).join('');
   const m = style ? /^(\d+)([A-Za-z]*)$/.exec(style.id) : null;

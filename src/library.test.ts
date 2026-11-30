@@ -36,7 +36,7 @@ describe('anciens styles', () => {
   });
 });
 
-import { compute as compute2, notesFromText, notesToText, recipeNumber, scaleRecipe } from './library';
+import { blankRecipe, compute as compute2, notesFromText, notesToText, preBoilGravity, recipeNumber, scaleRecipe } from './library';
 describe('redimensionnement et notes', () => {
   it('passe de 20 à 30 L en gardant densité et IBU', () => {
     const d = defaultRecipe();
@@ -110,3 +110,48 @@ describe('houblon à l’empâtage', () => {
     expect(sanitize({ hrows: [{ id: 'magnum', use: 'mash' }] }).hrows[0].use).toBe('mash');
   });
 });
+
+describe('nouvelle recette vierge', () => {
+  it('a une seule ligne vide de malt, de houblon et de levure', () => {
+    const d = blankRecipe();
+    expect(d.mrows).toEqual([{ id: '', kg: '' }]);
+    expect(d.hrows).toHaveLength(1);
+    expect(d.hrows[0]).toMatchObject({ id: '', grams: '', aa: '' });
+    expect(d.yeastId).toBe('');
+  });
+  it('garde ces lignes vides après relecture et se calcule sans erreur', () => {
+    const d = blankRecipe('Vide');
+    const back = sanitize(JSON.parse(JSON.stringify(d)));
+    expect(back.mrows).toEqual(d.mrows);
+    expect(back.hrows).toEqual(d.hrows);
+    expect(back.yeastId).toBe('');
+    const r = compute2(d)!;
+    expect(r.og).toBe(1);
+    expect(r.ibu).toBe(0);
+    expect(r.abv).toBe(0);
+  });
+  it('suppose 75 % d’atténuation sans levure choisie', () => {
+    const d = { ...defaultRecipe(), yeastId: '' };
+    const r = compute2(d)!;
+    expect(r.attenuationPct).toBeCloseTo(75, 6);
+  });
+  it('n’imprime pas les lignes vides dans la fiche HTML', () => {
+    const html = recipeToHtml(blankRecipe('Fiche vide'));
+    expect(html).not.toContain('undefined');
+    expect(html).not.toContain('<td></td><td>0,00 kg');
+  });
+});
+
+describe('densité avant ébullition', () => {
+  it('dilue la densité initiale par le volume évaporé', () => {
+    const d = defaultRecipe();
+    const og = compute2(d)!.og;
+    const pre = preBoilGravity(d)!;
+    expect(pre).toBeLessThan(og);
+    expect((pre - 1) / (og - 1)).toBeCloseTo(21.5 / 24.5, 6);
+  });
+  it('est absente quand le calcul est impossible', () => {
+    expect(preBoilGravity({ ...defaultRecipe(), vol: '' })).toBeNull();
+  });
+});
+

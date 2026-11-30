@@ -1,6 +1,6 @@
 import { HOPS, MALTS, YEASTS } from './data/ingredients';
 import { STYLES } from './data/styles';
-import { compute, computeWater, type RecipeState } from './library';
+import { compute, computeWater, preBoilGravity, type RecipeState } from './library';
 import { boilSchedule } from './sheet';
 
 const num = (s: string) => parseFloat(String(s).replace(',', '.'));
@@ -16,6 +16,7 @@ export default function BrewSheet({ recipe: d }: { recipe: RecipeState | null })
   }
   const r = compute(d);
   const { water, strikeC } = computeWater(d);
+  const pre = preBoilGravity(d);
   const style = STYLES.find((s) => s.id === d.styleId);
   const yeast = YEASTS.find((y) => y.id === d.yeastId);
   const kg = d.mrows.reduce((s, m) => s + (num(m.kg) || 0), 0);
@@ -43,6 +44,7 @@ export default function BrewSheet({ recipe: d }: { recipe: RecipeState | null })
           <thead><tr><th /><th>Malt</th><th>EBC</th><th>Kilos</th><th>%</th></tr></thead>
           <tbody>
             {d.mrows.map((m, i) => {
+              if (!m.id) return null;
               const k = MALTS.find((x) => x.id === m.id);
               const q = num(m.kg) || 0;
               return <tr key={i}><td><Check /></td><td>{k?.name ?? m.id}</td><td>{m.ebc ? m.ebc : k ? f(k.ebc, 0) : '–'}</td><td>{f(q, 2)}</td><td>{kg > 0 ? f((q / kg) * 100) : '–'} %</td></tr>;
@@ -52,7 +54,7 @@ export default function BrewSheet({ recipe: d }: { recipe: RecipeState | null })
         <table className="tbl">
           <thead><tr><th /><th>Houblon</th><th>% alpha</th><th>Grammes</th><th>Usage</th><th>IBU</th></tr></thead>
           <tbody>
-            {d.hrows.map((h, i) => (
+            {d.hrows.map((h, i) => !h.id ? null : (
               <tr key={i}>
                 <td><Check /></td><td>{HOPS.find((x) => x.id === h.id)?.name ?? h.id}</td><td>{h.aa}</td><td>{h.grams}</td>
                 <td>{USE[h.use]}{h.use === 'hopstand' ? ` ${h.temp} °C` : ''}{h.use !== 'dryhop' ? ` · ${h.min} min` : ''}</td>
@@ -68,7 +70,7 @@ export default function BrewSheet({ recipe: d }: { recipe: RecipeState | null })
         {water && (
           <p>
             Eau d’empâtage : <b>{f(water.strikeL)} L</b>{strikeC !== null ? <> à <b>{f(strikeC, 0)} °C</b></> : null}
-            {' · '}Eau de rinçage : <b>{f(water.spargeL)} L</b>{' · '}Volume pré-ébullition : <b>{f(water.preBoilL)} L</b>
+            {' · '}Eau de rinçage : <b>{f(water.spargeL)} L</b>{' · '}Volume pré-ébullition : <b>{f(water.preBoilL)} L</b>{pre !== null && <>{' · '}Densité pré-ébullition : <b>{f(pre, 3)}</b></>}
           </p>
         )}
         <table className="tbl">

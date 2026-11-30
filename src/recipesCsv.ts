@@ -15,10 +15,12 @@ export function recipesToCsv(ds: RecipeState[]): string {
     const head = [d.name, d.styleId, d.vol, d.eff, YEASTS.find((y) => y.id === d.yeastId)?.name ?? ''];
     const start = rows.length;
     for (const m of d.mrows) {
+      if (!m.id) continue;
       const k = MALTS.find((x) => x.id === m.id);
       rows.push([...head, 'malt', k?.name ?? m.id, m.kg, m.ebc ?? (k ? String(k.ebc).replace('.', ',') : ''), '', '', '', '']);
     }
     for (const h of d.hrows) {
+      if (!h.id) continue;
       const k = HOPS.find((x) => x.id === h.id);
       rows.push([...head, 'houblon', k?.name ?? h.id, h.grams, '', h.aa, USE_OUT[h.use], h.use === 'dryhop' ? '' : h.min, h.use === 'hopstand' ? h.temp : '']);
     }

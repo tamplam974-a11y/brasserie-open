@@ -9,7 +9,7 @@ import { sortItems, type Sort } from './recipeSort';
 import { FAMILIES, FAMILY_COLORS, aromaProfile } from './aroma';
 import { YEAST_COLORS, YEAST_FAMILIES, yeastProfile } from './yeastProfile';
 import {
-  USE_DEFAULTS, compute, computeWater, defaultRecipe, loadLibrary, newId, parseRecipeHtml, recipeToHtml,
+  USE_DEFAULTS, blankRecipe, compute, computeWater, defaultRecipe, loadLibrary, preBoilGravity, newId, parseRecipeHtml, recipeToHtml,
   saveLibrary, scaleRecipe, type HopRow, type Library, type MaltRow, type MashStep, type Notes, type RecipeState, type WaterParams,
 } from './library';
 
@@ -297,7 +297,7 @@ export default function RecipeBuilder({ openRequest, deleteRequest, reorderReque
     setResizeTo(null);
     flash(`Recette redimensionnée (×${fmt(nv / num(vol), 2)})`);
   };
-  const newRecipe = () => { if (guard()) add(defaultRecipe('Nouvelle recette')); };
+  const newRecipe = () => { if (guard()) add(blankRecipe('Nouvelle recette')); };
   const switchTo = (id: string) => {
     const it = lib.items.find((x) => x.id === id);
     if (!it || id === lib.current || !guard()) return;
@@ -309,7 +309,7 @@ export default function RecipeBuilder({ openRequest, deleteRequest, reorderReque
     if (!item || !window.confirm(`Supprimer « ${item.data.name} » ?`)) return;
     const items = lib.items.filter((x) => x.id !== target);
     if (!items.length) {
-      const d = defaultRecipe('Nouvelle recette');
+      const d = blankRecipe('Nouvelle recette');
       const id = newId();
       persist({ current: id, items: [{ id, data: d }] });
       load(d);
@@ -332,11 +332,12 @@ export default function RecipeBuilder({ openRequest, deleteRequest, reorderReque
     });
   };
   const style = STYLES.find((s) => s.id === styleId) ?? STYLES[0];
-  const yeast = YEASTS.find((y) => y.id === yeastId) ?? YEASTS[0];
+  const yeast = YEASTS.find((y) => y.id === yeastId);
   const V = num(vol), E = num(eff);
   const valid = V > 0 && E > 0;
   const r = compute(snapshot());
   const { water: mw, strikeC } = computeWater(snapshot());
+  const preBoil = preBoilGravity(snapshot());
   const radar = aromaProfile(hrows.map((h) => ({
     aroma: HOPS.find((x) => x.id === h.id)?.aroma ?? '', grams: num(h.grams) || 0, use: h.use, min: num(h.min) || 0,
   })));
@@ -434,7 +435,7 @@ export default function RecipeBuilder({ openRequest, deleteRequest, reorderReque
           <Chip label="EBC" value={r ? fmt(r.ebc, 0) : '–'} color={r ? hueColor(r.ebc, [style.srm[0] * 1.97, style.srm[1] * 1.97]) : undefined} />
           <Chip label="ABV" value={r ? `${fmt(r.abv, 1)} %` : '–'} color={r ? hueColor(r.abv, style.abv) : undefined} />
         </div>
-        <button className="add" onClick={() => setM([...mrows, { id: 'pils', kg: '1' }])}>+ Malt</button></div>
+        <button className="add" onClick={() => setM([...mrows, { id: '', kg: '' }])}>+ Malt</button></div>
       <div className="row mrow head" aria-hidden="true"><span>Malt</span><span>EBC</span><span>Kilos</span><span>%</span><span /></div>
       {mrows.map((m, i) => (
         <div className="row mrow" key={i}>
@@ -452,7 +453,7 @@ export default function RecipeBuilder({ openRequest, deleteRequest, reorderReque
           <button onClick={() => setM(mrows.filter((_, j) => j !== i))} aria-label="Supprimer">×</button>
         </div>
       ))}
-      <div className="sec"><h3>Houblons</h3><button className="add" onClick={() => setH([...hrows, { id: 'cascade', grams: '20', aa: '6', use: 'boil', min: '15', temp: '100' }])}>+ Houblon</button></div>
+      <div className="sec"><h3>Houblons</h3><button className="add" onClick={() => setH([...hrows, { id: '', grams: '', aa: '', use: 'boil', min: '60', temp: '100' }])}>+ Houblon</button></div>
       <div className="hops">
         <div className="row hrow head" aria-hidden="true">
           <span>Houblon</span><span>% alpha-acides</span><span>Grammes</span><span>Usage</span>
@@ -488,8 +489,8 @@ export default function RecipeBuilder({ openRequest, deleteRequest, reorderReque
       <div className="row yrow head" aria-hidden="true"><span>Levure</span><span>Atténuation</span><span>Fermentation</span></div>
       <div className="row yrow">
         <Picker label="Levure" items={YEASTS} value={yeastId} onPick={setYeastId} />
-        <output className="pct" aria-label="Atténuation typique">{yeast.attenuationPct} %</output>
-        <output className="pct" aria-label="Température de fermentation">{yeast.tempC} °C</output>
+        <output className="pct" aria-label="Atténuation typique">{yeast ? `${yeast.attenuationPct} %` : '–'}</output>
+        <output className="pct" aria-label="Température de fermentation">{yeast?.tempC ? `${yeast.tempC} °C` : '–'}</output>
       </div>
       <details className="mash">
         <summary>Empâtage et volumes d’eau</summary>
@@ -517,6 +518,7 @@ export default function RecipeBuilder({ openRequest, deleteRequest, reorderReque
             <div className="result"><span>Eau d’empâtage</span><strong>{fmt(mw.strikeL)} L{strikeC !== null ? ` à ${fmt(strikeC, 0)} °C` : ''}</strong></div>
             <div className="result"><span>Eau de rinçage</span><strong>{fmt(mw.spargeL)} L</strong></div>
             <div className="result"><span>Volume pré-ébullition</span><strong>{fmt(mw.preBoilL)} L</strong></div>
+            <div className="result"><span>Densité pré-ébullition</span><strong>{preBoil !== null ? fmt(preBoil, 3) : '–'}</strong></div>
           </>
         ) : <p className="hint">Renseignez des malts, un volume et les paramètres d’eau.</p>}
       </details>
@@ -538,8 +540,12 @@ export default function RecipeBuilder({ openRequest, deleteRequest, reorderReque
         ? <Radar labels={[...FAMILIES]} values={radar} colors={FAMILY_COLORS} />
         : <p className="hint">Aucun arôme renseigné pour les houblons de cette recette.</p>}
       <h3>Profil de la levure</h3>
-      <Radar labels={[...YEAST_FAMILIES]} values={yeastProfile(yeast)} colors={YEAST_COLORS} />
-      <p className="hint">Estimation à partir du type de levure.</p>
+      {yeast ? (
+        <>
+          <Radar labels={[...YEAST_FAMILIES]} values={yeastProfile(yeast)} colors={YEAST_COLORS} />
+          <p className="hint">Estimation à partir du type de levure.</p>
+        </>
+      ) : <p className="hint">Choisissez une levure pour voir son profil (atténuation de 75 % supposée en attendant).</p>}
       </aside>
     </section>
   );

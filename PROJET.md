@@ -154,3 +154,6 @@ Réglages de calibrage de l’amertume (onglet Réglages) : bonus granulés, bon
 
 ## v0.39
 Stock simplifié : une colonne Quantité (la quantité en stock, modifiable), un champ Retrait avec bouton Retirer (ou Entrée) qui soustrait de la quantité, bouton ↶ pour annuler le dernier retrait, historique conservé par ligne, case « Masquer les lots épuisés ». Colonne Solde supprimée. Les anciens lots sont convertis (quantité = initiale moins retrait).
+
+## v0.40
+Stock : un nom tapé à la main (hors catalogue) est conservé ; le retrait de la recette retrouve aussi ces lignes par leur nom. Nouvelle recette vierge : une seule ligne vide de malt, de houblon et de levure (sans levure : atténuation de 75 % supposée) ; « + Malt » et « + Houblon » ajoutent aussi des lignes vides. Densité pré-ébullition sous le volume pré-ébullition (module, fiche de brassage, fiche HTML).

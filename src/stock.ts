@@ -1,4 +1,5 @@
 /** Stock de malts (en kg) et de houblons (en g) : une ligne par achat, avec la quantité en stock et l’historique des retraits. */
+import { HOPS, MALTS } from './data/ingredients';
 import type { RecipeState } from './library';
 
 export interface Withdrawal { date: string; amount: number }
@@ -64,7 +65,8 @@ export function undoWithdrawal(lot: Lot, decimals: number): Lot {
   return { ...lot, quantity: fmtNum(quantity(lot) + last.amount, decimals), log: lot.log.slice(0, -1) };
 }
 
-export interface Need { ingredientId: string; amount: number }
+export interface Need { ingredientId: string; amount: number; name?: string }
+const plain = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 
 /**
  * Retire des quantités du stock en commençant par les achats les plus anciens (premier entré, premier sorti).
@@ -72,12 +74,13 @@ export interface Need { ingredientId: string; amount: number }
  */
 export function deduct(lots: Lot[], needs: Need[], decimals: number, date = today()): { lots: Lot[]; missing: Need[] } {
   const out = lots.map((l) => ({ ...l }));
-  const total = new Map<string, number>();
-  for (const n of needs) if (n.ingredientId && n.amount > 0) total.set(n.ingredientId, (total.get(n.ingredientId) ?? 0) + n.amount);
+  const total = new Map<string, { amount: number; name?: string }>();
+  for (const n of needs) if (n.ingredientId && n.amount > 0) total.set(n.ingredientId, { amount: (total.get(n.ingredientId)?.amount ?? 0) + n.amount, name: n.name });
   const missing: Need[] = [];
-  for (const [id, amount] of total) {
+  for (const [id, { amount, name }] of total) {
     let rest = amount;
-    const mine = out.filter((l) => l.ingredientId === id).sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999'));
+    // une ligne dont le nom a été saisi à la main compte aussi si son nom est celui de l’ingrédient
+    const mine = out.filter((l) => l.ingredientId === id || (!l.ingredientId && !!name && !!l.name && plain(l.name) === plain(name))).sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999'));
     for (const l of mine) {
       if (rest <= 0) break;
       const r = withdraw(l, rest, decimals, date);
@@ -92,7 +95,7 @@ export function deduct(lots: Lot[], needs: Need[], decimals: number, date = toda
 /** Quantités de malts (kg) et de houblons (g) utilisées par une recette. */
 export function needsFromRecipe(d: RecipeState): { malts: Need[]; hops: Need[] } {
   return {
-    malts: d.mrows.map((r) => ({ ingredientId: r.id, amount: num(r.kg) || 0 })),
-    hops: d.hrows.map((r) => ({ ingredientId: r.id, amount: num(r.grams) || 0 })),
+    malts: d.mrows.map((r) => ({ ingredientId: r.id, name: MALTS.find((m) => m.id === r.id)?.name, amount: num(r.kg) || 0 })),
+    hops: d.hrows.map((r) => ({ ingredientId: r.id, name: HOPS.find((h) => h.id === r.id)?.name, amount: num(r.grams) || 0 })),
   };
 }

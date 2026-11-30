@@ -39,6 +39,15 @@ export function defaultRecipe(name = 'Ma recette'): RecipeState {
   };
 }
 
+/** Nouvelle recette : une seule ligne vide pour les malts, les houblons et la levure. */
+export function blankRecipe(name = 'Nouvelle recette'): RecipeState {
+  return {
+    ...defaultRecipe(name), yeastId: '',
+    mrows: [{ id: '', kg: '' }],
+    hrows: [{ id: '', grams: '', aa: '', use: 'boil', min: '60', temp: '100' }],
+  };
+}
+
 /** Rend toute donnée (stockage, fichier importé) utilisable : champs manquants ou inconnus remplacés par défaut. */
 export function sanitize(raw: unknown, fallbackName = 'Ma recette'): RecipeState {
   const o = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
@@ -49,12 +58,12 @@ export function sanitize(raw: unknown, fallbackName = 'Ma recette'): RecipeState
     styleId: STYLES.some((s) => s.id === (STYLE_ALIAS[String(o.styleId)] ?? o.styleId)) ? (STYLE_ALIAS[String(o.styleId)] ?? (o.styleId as string)) : d.styleId,
     vol: str(o.vol, d.vol),
     eff: str(o.eff, d.eff),
-    yeastId: YEASTS.some((y) => y.id === o.yeastId) ? (o.yeastId as string) : d.yeastId,
+    yeastId: o.yeastId === '' || YEASTS.some((y) => y.id === o.yeastId) ? (o.yeastId as string) : d.yeastId,
     mrows: Array.isArray(o.mrows)
-      ? (o.mrows as MaltRow[]).filter((r) => MALTS.some((m) => m.id === r?.id)).map((r) => ({ id: r.id, kg: str(r.kg, '1'), ...(typeof r.ebc === 'string' && r.ebc.trim() ? { ebc: r.ebc } : {}) }))
+      ? (o.mrows as MaltRow[]).filter((r) => r?.id === '' || MALTS.some((m) => m.id === r?.id)).map((r) => ({ id: r.id, kg: str(r.kg, '1'), ...(typeof r.ebc === 'string' && r.ebc.trim() ? { ebc: r.ebc } : {}) }))
       : d.mrows,
     hrows: Array.isArray(o.hrows)
-      ? (o.hrows as HopRow[]).filter((r) => HOPS.some((h) => h.id === r?.id)).map((r) => ({
+      ? (o.hrows as HopRow[]).filter((r) => r?.id === '' || HOPS.some((h) => h.id === r?.id)).map((r) => ({
           id: r.id, grams: str(r.grams, '0'), aa: str(r.aa, '0'),
           use: USE_DEFAULTS[r.use] ? r.use : 'boil', min: str(r.min, '0'), temp: str(r.temp, '80'),
         }))
@@ -103,12 +112,12 @@ export function saveLibrary(lib: Library): void {
 export function compute(d: RecipeState): RecipeResult | null {
   const V = num(d.vol), E = num(d.eff);
   if (!(V > 0 && E > 0)) return null;
-  const yeast = YEASTS.find((y) => y.id === d.yeastId) ?? YEASTS[0];
+  const yeast = YEASTS.find((y) => y.id === d.yeastId);
   const { water } = computeWater(d);
   const loss = num(d.water.loss);
   const preBoilRatio = water && Number.isFinite(loss) && water.preBoilL > 0 ? Math.min(1, (V + loss) / water.preBoilL) : 1;
   return calcRecipe({
-    volumeL: V, efficiencyPct: E, yeastAttenuationPct: yeast.attenuationPct,
+    volumeL: V, efficiencyPct: E, yeastAttenuationPct: yeast?.attenuationPct ?? 75,
     calibration: { pelletPct: settings.pelletPct, fwhPct: settings.fwhPct, gravityMode: settings.gravityMode, preBoilRatio },
     malts: d.mrows.map((m) => {
       const x = MALTS.find((k) => k.id === m.id);
@@ -142,25 +151,26 @@ const f = (x: number, n = 1) => x.toLocaleString('fr-FR', { minimumFractionDigit
 export function recipeToHtml(d: RecipeState): string {
   const r = compute(d);
   const { water, strikeC } = computeWater(d);
+  const preBoil = preBoilGravity(d);
   const style = STYLES.find((s) => s.id === d.styleId);
   const yeast = YEASTS.find((y) => y.id === d.yeastId);
   const totalKg = d.mrows.reduce((s, m) => s + (num(m.kg) || 0), 0);
   const rows = (cells: string[][]) => cells.map((c) => `<tr>${c.map((x) => `<td>${x}</td>`).join('')}</tr>`).join('');
-  const malts = rows(d.mrows.map((m) => {
+  const malts = rows(d.mrows.filter((m) => m.id).map((m) => {
     const kg = num(m.kg) || 0;
     return [esc(MALTS.find((k) => k.id === m.id)?.name ?? m.id), `${f(kg, 2)} kg`, totalKg > 0 ? `${f((kg / totalKg) * 100)} %` : '–'];
   }));
-  const hops = rows(d.hrows.map((h, i) => [
+  const hops = rows(d.hrows.flatMap((h, i) => !h.id ? [] : [[
     esc(HOPS.find((k) => k.id === h.id)?.name ?? h.id), `${esc(h.grams)} g`, `${esc(h.aa)} %`,
     USE_LABEL[h.use] + (h.use === 'hopstand' ? ` ${esc(h.temp)} °C` : ''),
     h.use === 'dryhop' ? '–' : `${esc(h.min)} min`, r ? f(r.hopIbu[i] ?? 0) : '–',
-  ]));
+  ]]));
   const steps = rows(d.mash.map((s) => [esc(s.name), `${esc(s.temp)} °C`, `${esc(s.min)} min`]));
   const bilan = r
     ? rows([['Densité initiale', f(r.og, 3)], ['Densité finale', f(r.fg, 3)], ['Alcool', `${f(r.abv)} %`], ['Amertume', `${f(r.ibu)} IBU`], ['Couleur', `${f(r.ebc, 0)} EBC`]])
     : '';
   const eau = water
-    ? rows([['Eau d’empâtage', `${f(water.strikeL)} L${strikeC !== null ? ` à ${f(strikeC, 0)} °C` : ''}`], ['Eau de rinçage', `${f(water.spargeL)} L`], ['Volume pré-ébullition', `${f(water.preBoilL)} L`]])
+    ? rows([['Eau d’empâtage', `${f(water.strikeL)} L${strikeC !== null ? ` à ${f(strikeC, 0)} °C` : ''}`], ['Eau de rinçage', `${f(water.spargeL)} L`], ['Volume pré-ébullition', `${f(water.preBoilL)} L`], ...(preBoil !== null ? [['Densité pré-ébullition', f(preBoil, 3)]] : [])])
     : '';
   const labels = ['Avant le brassage', 'Pendant le brassage', 'Après le brassage'];
   const noteBlock = (['before', 'during', 'after'] as const)
@@ -272,4 +282,13 @@ function restoreCustoms(o: Record<string, unknown>): Record<string, unknown> {
 export function recipeNumber(name: string): number | null {
   const m = /^\s*(?:n°|no\.?|#)?\s*(\d{1,6})(?!\d)/i.exec(name);
   return m ? parseInt(m[1], 10) : null;
+}
+
+/** Densité estimée avant ébullition : la densité initiale diluée par le volume évaporé pendant l’ébullition. */
+export function preBoilGravity(d: RecipeState): number | null {
+  const r = compute(d);
+  const { water } = computeWater(d);
+  const loss = num(d.water.loss);
+  if (!r || !water || !(water.preBoilL > 0) || !Number.isFinite(loss)) return null;
+  return 1 + (r.og - 1) * Math.min(1, (num(d.vol) + loss) / water.preBoilL);
 }

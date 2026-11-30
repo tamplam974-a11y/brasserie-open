@@ -8,6 +8,7 @@ export function boilSchedule(d: RecipeState): { when: string; what: string }[] {
   const total = num(d.water.boil) > 0 ? num(d.water.boil) : 60;
   const rows: { at: number; when: string; what: string }[] = [{ at: 0, when: '0 min', what: 'Début de l’ébullition' }];
   for (const h of d.hrows) {
+    if (!h.id) continue;
     const g = `${h.grams} g ${HOPS.find((x) => x.id === h.id)?.name ?? h.id}`;
     const m = num(h.min) || 0;
     if (h.use === 'mash') rows.push({ at: -2, when: 'Dans l’empâtage', what: `${g} (${m} min)` });

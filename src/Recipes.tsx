@@ -108,7 +108,7 @@ export default function Recipes({ onOpen, onDelete, onReorder, onImport, sort, o
                     <div><dt>EBC</dt><dd>{f(x.r.ebc, 0)}</dd></div>
                   </dl>
                 )}
-                <p className="sub">{x.data.mrows.length} malt(s) · {x.data.hrows.length} houblon(s)</p>
+                <p className="sub">{x.data.mrows.filter((m) => m.id).length} malt(s) · {x.data.hrows.filter((h) => h.id).length} houblon(s)</p>
                 <div className="cardbtns">
                   <button className="save" onClick={() => onOpen(x.id)}>Ouvrir</button>
                   <button className="add danger" onClick={() => onDelete(x.id)}>Supprimer</button>

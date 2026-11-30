@@ -37,6 +37,35 @@ describe('onglet Stock', () => {
   });
 });
 
+describe('nom des lots du stock', () => {
+  const focus = async (input: HTMLInputElement) => { await act(async () => { input.focus(); input.dispatchEvent(new FocusEvent('focusin', { bubbles: true })); }); };
+  const leave = async (input: HTMLInputElement) => { await act(async () => { input.blur(); input.dispatchEvent(new FocusEvent('focusout', { bubbles: true })); }); };
+  it('garde un nom tapé à la main et un nom choisi dans le catalogue', async () => {
+    const host = document.createElement('div');
+    document.body.appendChild(host);
+    const root = createRoot(host);
+    await act(async () => { root.render(<StockTab recipe={null} />); });
+    const add = [...host.querySelectorAll('button')].filter((b) => b.textContent === '+ Lot');
+    await act(async () => { click(add[0]); });
+    const name = () => host.querySelector<HTMLInputElement>('input[aria-label="Malts : nom"]')!;
+    await focus(name());
+    await act(async () => { type(name(), 'Château Pale Ale (sac de 25 kg)'); });
+    await leave(name());
+    expect(name().value).toBe('Château Pale Ale (sac de 25 kg)');
+    expect(JSON.parse(localStorage.getItem('brasserie-open:stock')!).malts[0].name).toBe('Château Pale Ale (sac de 25 kg)');
+    await focus(name());
+    await act(async () => { type(name(), 'pilsner'); });
+    await act(async () => { host.querySelector('.pick-list li')!.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true })); });
+    expect(name().value).toBe('Pilsner');
+    expect(JSON.parse(localStorage.getItem('brasserie-open:stock')!).malts[0]).toMatchObject({ ingredientId: 'pils', name: 'Pilsner' });
+    await focus(name());
+    await act(async () => { type(name(), 'texte abandonné'); });
+    await act(async () => { name().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); });
+    expect(name().value).toBe('Pilsner');
+    await act(async () => { root.unmount(); });
+  });
+});
+
 describe('onglet Réglages', () => {
   it('applique un réglage prédéfini', async () => {
     const host = document.createElement('div');
