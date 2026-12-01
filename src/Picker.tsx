@@ -6,6 +6,8 @@ import { useRef, useState } from 'react';
  */
 export function Picker<T extends { id: string; name: string; brand?: string }>(p: {
   items: T[]; value: string; label: string; onPick: (id: string) => void; freeText?: string; onFree?: (text: string) => void;
+  /** Texte toujours affiché quand le champ n’est pas en cours de saisie (ex. « Liste »), à la place de l’élément choisi. */
+  display?: string; placeholder?: string; className?: string;
 }) {
   const current = p.items.find((x) => x.id === p.value);
   const [q, setQ] = useState<string | null>(null);
@@ -13,7 +15,7 @@ export function Picker<T extends { id: string; name: string; brand?: string }>(p
   const handled = useRef(false);
   const plain = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const found = q === null ? [] : p.items.filter((x) => plain(`${x.brand ?? ''} ${x.name}`).includes(plain(q))).slice(0, 120);
-  const shown = current?.name ?? p.freeText ?? '';
+  const shown = p.display ?? current?.name ?? p.freeText ?? '';
   const pick = (x: T, input: HTMLElement | null) => { handled.current = true; p.onPick(x.id); setQ(null); input?.blur(); };
   const leave = () => {
     const text = (q ?? '').trim();
@@ -25,9 +27,9 @@ export function Picker<T extends { id: string; name: string; brand?: string }>(p
     setQ(null);
   };
   return (
-    <div className="picker">
+    <div className={p.className ? `picker ${p.className}` : 'picker'}>
       <input
-        role="combobox" aria-expanded={q !== null} aria-label={p.label} placeholder="Tapez pour chercher…" title="Cliquez, puis tapez quelques lettres pour chercher"
+        role="combobox" aria-expanded={q !== null} aria-label={p.label} placeholder={p.placeholder ?? 'Tapez pour chercher…'} title="Cliquez, puis tapez quelques lettres pour chercher"
         value={q ?? shown}
         onFocus={(e) => { setQ(''); setHi(0); e.target.select(); }}
         onChange={(e) => { setQ(e.target.value); setHi(0); }}

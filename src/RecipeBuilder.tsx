@@ -362,10 +362,9 @@ export default function RecipeBuilder({ openRequest, deleteRequest, reorderReque
       <div className="inputs">
       <div className="libbar libstack">
         <div className="libline">
-          <select className="lib" aria-label="Liste des recettes" title="Choisir une recette" value="" onChange={(e) => switchTo(e.target.value)}>
-            <option value="" disabled hidden>Liste</option>
-            {sortItems(lib.items, sort ?? 'manual').map((x) => <option key={x.id} value={x.id}>{x.id === lib.current ? '✓ ' : ''}{x.data.name}</option>)}
-          </select>
+          <Picker className="lib" label="Liste des recettes" display="Liste" placeholder="Chercher une recette…" value=""
+            items={sortItems(lib.items, sort ?? 'manual').map((x) => ({ id: x.id, name: x.data.name, brand: x.id === lib.current ? 'ouverte' : undefined }))}
+            onPick={switchTo} />
           <input className="nm rname" aria-label="Nom de la recette" placeholder="Nom de la recette" title="Modifiez le nom, puis cliquez sur Mémoriser" value={name} onChange={(e) => setName(e.target.value)} />
           <button className="save" onClick={save}>Mémoriser</button>
           <button className="add" onClick={() => setSaveAs(saveAs === null ? `${name.trim() || 'Recette'} (copie)` : null)}>Enregistrer sous</button>
@@ -417,11 +416,9 @@ export default function RecipeBuilder({ openRequest, deleteRequest, reorderReque
         </div>
       )}
       <div className="top4">
-        <label className="field"><span>Style</span>
-          <select value={styleId} onChange={(e) => setStyleId(e.target.value)}>
-            {STYLES.map((st) => <option key={st.id} value={st.id}>{st.id} – {st.name}</option>)}
-          </select>
-        </label>
+        <div className="field"><span>Style</span>
+          <Picker label="Style" value={styleId} onPick={setStyleId} items={STYLES.map((st) => ({ id: st.id, name: `${st.id} – ${st.name}` }))} />
+        </div>
         <label className="field"><span>Volume (L)</span>
           <input inputMode="decimal" value={vol} onChange={(e) => setVol(e.target.value)} /></label>
         <label className="field"><span>Rendement (%)</span>

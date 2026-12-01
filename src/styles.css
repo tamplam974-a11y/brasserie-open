@@ -316,3 +316,8 @@ tr.over td { box-shadow: inset 0 2px 0 var(--accent); }
 .row.stk.spent { opacity: .55; }
 .chk-line { display: inline-flex; gap: 6px; align-items: center; font-size: .9rem; margin: 2px 0 6px; }
 .chk-line input { width: auto; padding: 0; }
+
+/* v0.41 : Liste et Style en appel rapide */
+.picker input { padding-right: 22px; }
+.libline .picker.lib { flex: 0 0 108px; }
+.libline .picker.lib input { font-weight: 600; cursor: pointer; }

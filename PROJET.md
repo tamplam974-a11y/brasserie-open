@@ -157,3 +157,6 @@ Stock simplifié : une colonne Quantité (la quantité en stock, modifiable), un
 
 ## v0.40
 Stock : un nom tapé à la main (hors catalogue) est conservé ; le retrait de la recette retrouve aussi ces lignes par leur nom. Nouvelle recette vierge : une seule ligne vide de malt, de houblon et de levure (sans levure : atténuation de 75 % supposée) ; « + Malt » et « + Houblon » ajoutent aussi des lignes vides. Densité pré-ébullition sous le volume pré-ébullition (module, fiche de brassage, fiche HTML).
+
+## v0.41
+Appel rapide pour « Liste » (recherche d’une recette par son nom ou son numéro, la case affiche toujours « Liste ») et pour « Style » (par numéro ou par nom) dans l’éditeur de recette.
