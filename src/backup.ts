@@ -70,10 +70,12 @@ function mergeIngredients(a: unknown, b: unknown) {
     }
     return out;
   };
+  const ovr = (k: string) => ({ ...obj(obj(B.overrides)[k]), ...obj(obj(A.overrides)[k]) }); // les modifications déjà faites ici l’emportent
   const rep = (k: string) => [...new Set([...(obj(A.replaced)[k] as string[] ?? []), ...(obj(B.replaced)[k] as string[] ?? [])])];
   return {
     malts: merge(A.malts, B.malts), hops: merge(A.hops, B.hops), yeasts: merge(A.yeasts, B.yeasts),
     replaced: { malts: rep('malts'), hops: rep('hops'), yeasts: rep('yeasts') },
+    overrides: { malts: ovr('malts'), hops: ovr('hops'), yeasts: ovr('yeasts') },
   };
 }
 

@@ -98,19 +98,33 @@ export const YEASTS: Yeast[] = [
 ];
 
 // ---- ingrédients personnalisés et catalogues importés (mémorisés dans le navigateur) ----
-type Kind = 'malts' | 'hops' | 'yeasts';
+export type Kind = 'malts' | 'hops' | 'yeasts';
 const CUSTOM_KEY = 'brasserie-open:ingredients';
 const CUSTOM = 'Personnalisés';
 const cid = () => `c-${Math.random().toString(36).slice(2, 8)}`;
 const norm = (t: string) => t.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
 /** Marques dont le catalogue indicatif a été remplacé par un import. */
 const REPLACED: Record<Kind, Set<string>> = { malts: new Set(), hops: new Set(), yeasts: new Set() };
+/** Valeurs d’origine du catalogue de départ, pour annuler une modification. */
+const ORIGINALS: Record<Kind, Map<string, object>> = { malts: new Map(), hops: new Map(), yeasts: new Map() };
+/** Modifications faites par l’utilisateur sur des ingrédients du catalogue de départ, par identifiant. */
+const OVERRIDES: Record<Kind, Record<string, Record<string, unknown>>> = { malts: {}, hops: {}, yeasts: {} };
+const PATCH_KEYS: Record<string, 'string' | 'number'> = { name: 'string', aroma: 'string', tempC: 'string', ebc: 'number', extractPct: 'number', aa: 'number', attenuationPct: 'number' };
+const cleanPatch = (p: unknown): Record<string, unknown> => {
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries((p && typeof p === 'object' ? p : {}) as Record<string, unknown>)) {
+    if (PATCH_KEYS[k] === 'string' && typeof v === 'string') out[k] = v;
+    if (PATCH_KEYS[k] === 'number' && typeof v === 'number' && Number.isFinite(v)) out[k] = v;
+  }
+  return out;
+};
 
 export function saveCustom(): void {
   try {
     localStorage.setItem(CUSTOM_KEY, JSON.stringify({
       malts: MALTS.filter((x) => x.custom), hops: HOPS.filter((x) => x.custom), yeasts: YEASTS.filter((x) => x.custom),
       replaced: { malts: [...REPLACED.malts], hops: [...REPLACED.hops], yeasts: [...REPLACED.yeasts] },
+      overrides: OVERRIDES,
     }));
   } catch { /* stockage indisponible : les ajouts restent valables jusqu’au rechargement */ }
 }
@@ -129,10 +143,21 @@ function loadCustom(): void {
     const rep = (o.replaced ?? {}) as Record<string, string[]>;
     for (const k of ['malts', 'hops', 'yeasts'] as Kind[]) for (const b of Array.isArray(rep[k]) ? rep[k] : []) REPLACED[k].add(b);
     dropBuiltin(MALTS, REPLACED.malts); dropBuiltin(HOPS, REPLACED.hops); dropBuiltin(YEASTS, REPLACED.yeasts);
+    const ov = (o.overrides ?? {}) as Record<string, Record<string, unknown>>;
+    for (const [k, list] of [['malts', MALTS], ['hops', HOPS], ['yeasts', YEASTS]] as [Kind, { id: string; custom?: boolean }[]][]) {
+      for (const [id, patch] of Object.entries(ov[k] ?? {})) {
+        const item = list.find((x) => x.id === id && !x.custom);
+        const clean = cleanPatch(patch);
+        if (item && Object.keys(clean).length) { Object.assign(item, clean); OVERRIDES[k][id] = clean; }
+      }
+    }
     for (const x of arr('malts')) if (ok(x, 'ebc', 'extractPct')) MALTS.push({ ...(x as unknown as Malt), brand: brandOf(x), custom: true });
     for (const x of arr('hops')) if (ok(x, 'aa')) HOPS.push({ ...(x as unknown as Hop), brand: brandOf(x), custom: true });
     for (const x of arr('yeasts')) if (ok(x, 'attenuationPct')) YEASTS.push({ ...(x as unknown as Yeast), brand: brandOf(x), custom: true });
   } catch { /* données illisibles : on ignore */ }
+}
+for (const [k, list] of [['malts', MALTS], ['hops', HOPS], ['yeasts', YEASTS]] as [Kind, { id: string }[]][]) {
+  for (const x of list) ORIGINALS[k].set(x.id, { ...x });
 }
 loadCustom();
 
@@ -205,3 +230,29 @@ function restore<T extends { id: string; name: string; brand?: string; custom?: 
 export const restoreMalt = (m: Malt): string => restore(MALTS, m);
 export const restoreHop = (h: Hop): string => restore(HOPS, h);
 export const restoreYeast = (y: Yeast): string => restore(YEASTS, y);
+
+function update<T extends { id: string; custom?: boolean }>(kind: Kind, list: T[], id: string, patch: Partial<T>): void {
+  const item = list.find((x) => x.id === id);
+  if (!item) return;
+  Object.assign(item, patch);
+  if (!item.custom) OVERRIDES[kind][id] = { ...OVERRIDES[kind][id], ...cleanPatch(patch) };
+  saveCustom();
+}
+/** Modifie un malt, personnalisé ou du catalogue de départ (l’identifiant ne change pas : les recettes suivent). */
+export const updateMalt = (id: string, patch: { name?: string; ebc?: number; extractPct?: number }): void => update('malts', MALTS, id, patch);
+export const updateHop = (id: string, patch: { name?: string; aa?: number; aroma?: string }): void => update('hops', HOPS, id, patch);
+export const updateYeast = (id: string, patch: { name?: string; attenuationPct?: number; tempC?: string }): void => update('yeasts', YEASTS, id, patch);
+
+/** Un ingrédient du catalogue de départ a-t-il été modifié ? */
+export const isModified = (kind: Kind, id: string): boolean => !!OVERRIDES[kind][id];
+
+/** Remet un ingrédient du catalogue de départ à ses valeurs d’origine. */
+export function resetIngredient(kind: Kind, id: string): void {
+  const list = { malts: MALTS, hops: HOPS, yeasts: YEASTS }[kind] as { id: string; custom?: boolean }[];
+  const item = list.find((x) => x.id === id);
+  const original = ORIGINALS[kind].get(id);
+  if (!item || item.custom || !original) return;
+  Object.assign(item, original);
+  delete OVERRIDES[kind][id];
+  saveCustom();
+}

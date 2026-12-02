@@ -1,0 +1,34 @@
+// @vitest-environment jsdom
+import { describe, expect, it, vi } from 'vitest';
+
+describe('modifications du catalogue mémorisées dans le navigateur', () => {
+  it('se retrouvent au rechargement, et le rétablissement aussi', async () => {
+    localStorage.clear();
+    vi.resetModules();
+    const a = await import('./data/ingredients');
+    a.updateMalt('pils', { name: 'Pilsner du brasseur', extractPct: 79 });
+    a.updateHop('citra', { aa: 13 });
+    const saved = JSON.parse(localStorage.getItem('brasserie-open:ingredients')!);
+    expect(saved.overrides.malts.pils).toEqual({ name: 'Pilsner du brasseur', extractPct: 79 });
+
+    vi.resetModules();
+    const b = await import('./data/ingredients');
+    expect(b.MALTS.find((m) => m.id === 'pils')).toMatchObject({ name: 'Pilsner du brasseur', extractPct: 79 });
+    expect(b.HOPS.find((h) => h.id === 'citra')!.aa).toBe(13);
+    expect(b.isModified('malts', 'pils')).toBe(true);
+    b.resetIngredient('malts', 'pils');
+
+    vi.resetModules();
+    const c = await import('./data/ingredients');
+    expect(c.MALTS.find((m) => m.id === 'pils')!.name).toBe('Pilsner');
+    expect(c.isModified('malts', 'pils')).toBe(false);
+    expect(c.isModified('hops', 'citra')).toBe(true);
+  });
+  it('ignore des modifications corrompues', async () => {
+    localStorage.setItem('brasserie-open:ingredients', JSON.stringify({ overrides: { malts: { pils: { ebc: 'x', nom: 5, extractPct: 80 }, absent: { ebc: 1 } }, hops: 'oups' } }));
+    vi.resetModules();
+    const d = await import('./data/ingredients');
+    expect(d.MALTS.find((m) => m.id === 'pils')).toMatchObject({ ebc: 3.5, extractPct: 80 });
+    expect(d.isModified('malts', 'absent')).toBe(false);
+  });
+});

@@ -64,3 +64,16 @@ describe('sauvegarde du stock et des réglages', () => {
     expect(dst.get(KEYS.settings)).toEqual({ pelletPct: 0 });
   });
 });
+
+describe('sauvegarde des modifications du catalogue', () => {
+  it('fusionne les modifications en gardant celles déjà faites ici', () => {
+    const src = makeBackup(memory({ [KEYS.ingredients]: { malts: [], overrides: { malts: { pils: { name: 'Importé' }, pale: { ebc: 7 } }, hops: { citra: { aa: 13 } } } } }).store.read);
+    const dst = memory({ [KEYS.ingredients]: { malts: [], overrides: { malts: { pils: { name: 'Local' } } } } });
+    applyBackup(src, 'merge', dst.store);
+    const o = dst.get(KEYS.ingredients).overrides;
+    expect(o.malts.pils).toEqual({ name: 'Local' });
+    expect(o.malts.pale).toEqual({ ebc: 7 });
+    expect(o.hops.citra).toEqual({ aa: 13 });
+  });
+});
+

@@ -1,5 +1,7 @@
 /** Lecture de catalogues d’ingrédients au format CSV (séparateur ; , ou tabulation, décimale avec virgule ou point). */
 
+import { extractFromPotential, parsePotential, potentialFromExtract } from './potential';
+
 const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
 
 export function parseCsv(text: string): string[][] {
@@ -33,13 +35,14 @@ export function toNum(s: string): number {
   return m ? (f(m[1]) + f(m[2])) / 2 : f(t);
 }
 
-type Field = 'name' | 'brand' | 'ebc' | 'extract' | 'att' | 'temp' | 'type' | 'alpha' | 'aroma'
+type Field = 'name' | 'brand' | 'ebc' | 'extract' | 'pot' | 'att' | 'temp' | 'type' | 'alpha' | 'aroma'
   | 'id' | 'ogmin' | 'ogmax' | 'fgmin' | 'fgmax' | 'ibumin' | 'ibumax' | 'srmmin' | 'srmmax' | 'ebcmin' | 'ebcmax' | 'abvmin' | 'abvmax';
 const SYN: Record<Field, string[]> = {
   name: ['nom', 'name', 'style', 'produit', 'product', 'malt', 'levure', 'yeast', 'houblon', 'hop', 'variete', 'variety'],
   brand: ['marque', 'brand', 'fabricant', 'supplier', 'maltster', 'fournisseur', 'producteur', 'laboratoire', 'malterie'],
   ebc: ['ebc', 'couleur', 'color', 'colour'],
   extract: ['extrait', 'extract', 'yield', 'rendement'],
+  pot: ['potentiel', 'potential'],
   att: ['attenuation', 'attenuationpct', 'att', 'attenuationapparente'],
   temp: ['temperature', 'temp', 'tempc', 'temperaturefermentation', 'fermentation'],
   type: ['type', 'kind'],
@@ -79,13 +82,25 @@ function table(text: string, order: Field[]): { rec: Record<Field, string>; line
 
 export interface Parsed<T> { rows: T[]; errors: string[] }
 
+/** Rendement en extrait (%) lu dans une colonne « extrait » (50 à 100) ou « potentiel » (1,037 ou 37 points). */
+function maltExtract(...values: string[]): number {
+  for (const s of values) {
+    if (!s) continue;
+    const v = toNum(s);
+    if (v >= 50 && v <= 100) return v;
+    const p = parsePotential(s);
+    if (p !== null) return extractFromPotential(p);
+  }
+  return NaN;
+}
+
 export function parseMalts(text: string): Parsed<{ name: string; brand: string; ebc: number; extractPct: number }> {
   const out: Parsed<{ name: string; brand: string; ebc: number; extractPct: number }> = { rows: [], errors: [] };
-  for (const { rec, line } of table(text, ['name', 'brand', 'ebc', 'extract'])) {
-    const ebc = toNum(rec.ebc), extractPct = toNum(rec.extract);
+  for (const { rec, line } of table(text, ['name', 'brand', 'ebc', 'extract', 'pot'])) {
+    const ebc = toNum(rec.ebc), extractPct = maltExtract(rec.extract, rec.pot);
     if (!rec.name) out.errors.push(`ligne ${line} : nom manquant`);
     else if (!(ebc >= 0)) out.errors.push(`ligne ${line} : couleur EBC invalide (${rec.name})`);
-    else if (!(extractPct >= 50 && extractPct <= 100)) out.errors.push(`ligne ${line} : extrait invalide (${rec.name})`);
+    else if (!(extractPct >= 50 && extractPct <= 100)) out.errors.push(`ligne ${line} : extrait ou potentiel invalide (${rec.name})`);
     else out.rows.push({ name: rec.name, brand: rec.brand || 'Importé', ebc, extractPct });
   }
   return out;
@@ -145,7 +160,7 @@ const dec = (n: number) => String(n).replace('.', ',');
 const csv = (header: string, rows: (string | number)[][]) => `${[header, ...rows.map((r) => r.map(cell).join(';'))].join('\n')}\n`;
 
 export const maltsToCsv = (xs: { name: string; brand?: string; ebc: number; extractPct: number }[]) =>
-  csv('nom;marque;ebc;extrait', xs.map((x) => [x.name, x.brand ?? '', dec(x.ebc), dec(x.extractPct)]));
+  csv('nom;marque;ebc;potentiel', xs.map((x) => [x.name, x.brand ?? '', dec(x.ebc), potentialFromExtract(x.extractPct).toFixed(5).replace('.', ',')]));
 export const hopsToCsv = (xs: { name: string; brand?: string; aa: number; aroma: string }[]) =>
   csv('nom;marque;alpha;aromes', xs.map((x) => [x.name, x.brand ?? '', dec(x.aa), x.aroma]));
 export const yeastsToCsv = (xs: { name: string; brand?: string; attenuationPct: number; tempC: string; lager?: boolean }[]) =>

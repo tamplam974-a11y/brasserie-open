@@ -72,3 +72,20 @@ describe('export CSV (aller-retour avec l’import)', () => {
   });
 });
 
+describe('potentiel des malts en CSV', () => {
+  it('lit une colonne « potentiel » en densité ou en points', () => {
+    const { rows, errors } = parseMalts('nom;marque;ebc;potentiel\nPilsen;Moi;3,5;1,037\nCaramel;Moi;120;34');
+    expect(errors).toEqual([]);
+    expect(rows.map((r) => r.extractPct)).toEqual([80.3, 73.8]);
+  });
+  it('préfère « extrait » s’il est présent et accepte un potentiel dans la 4e colonne sans en-tête', () => {
+    expect(parseMalts('nom;marque;ebc;extrait;potentiel\nA;M;5;81;1,020').rows[0].extractPct).toBe(81);
+    expect(parseMalts('Pilsen;Moi;3,5;1,037').rows[0].extractPct).toBe(80.3);
+    expect(parseMalts('Pilsen;Moi;3,5;81').rows[0].extractPct).toBe(81);
+  });
+  it('signale un potentiel impossible et exporte la colonne potentiel', () => {
+    expect(parseMalts('nom;marque;ebc;potentiel\nA;M;5;1,010').errors[0]).toContain('potentiel invalide');
+    expect(maltsToCsv([{ name: 'A', brand: 'M', ebc: 5, extractPct: 80 }]).split('\n')[0]).toBe('nom;marque;ebc;potentiel');
+  });
+});
+

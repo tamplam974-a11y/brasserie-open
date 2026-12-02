@@ -160,3 +160,6 @@ Stock : un nom tapé à la main (hors catalogue) est conservé ; le retrait de l
 
 ## v0.41
 Appel rapide pour « Liste » (recherche d’une recette par son nom ou son numéro, la case affiche toujours « Liste ») et pour « Style » (par numéro ou par nom) dans l’éditeur de recette.
+
+## v0.42
+Malts : le potentiel (1,037 pour un malt de base courant) remplace le rendement en extrait dans l’onglet Ingrédients, le CSV (colonne potentiel ; la colonne extrait reste acceptée) et les modèles. Les ingrédients enregistrés se modifient avec le crayon, y compris ceux du catalogue de départ (modification mémorisée, bouton Rétablir), pour les malts, houblons et levures ; modifications incluses dans la sauvegarde.
