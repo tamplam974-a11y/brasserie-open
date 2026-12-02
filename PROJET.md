@@ -163,3 +163,6 @@ Appel rapide pour « Liste » (recherche d’une recette par son nom ou son num�
 
 ## v0.42
 Malts : le potentiel (1,037 pour un malt de base courant) remplace le rendement en extrait dans l’onglet Ingrédients, le CSV (colonne potentiel ; la colonne extrait reste acceptée) et les modèles. Les ingrédients enregistrés se modifient avec le crayon, y compris ceux du catalogue de départ (modification mémorisée, bouton Rétablir), pour les malts, houblons et levures ; modifications incluses dans la sauvegarde.
+
+## v0.43
+Appel rapide : plus de limite de 120 éléments dans les listes (recettes, malts, houblons, levures, styles) ; le nombre de résultats est affiché en haut de la liste, qui est plus haute.

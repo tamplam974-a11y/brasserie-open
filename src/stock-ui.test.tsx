@@ -55,7 +55,7 @@ describe('nom des lots du stock', () => {
     expect(JSON.parse(localStorage.getItem('brasserie-open:stock')!).malts[0].name).toBe('Château Pale Ale (sac de 25 kg)');
     await focus(name());
     await act(async () => { type(name(), 'pilsner'); });
-    await act(async () => { host.querySelector('.pick-list li')!.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true })); });
+    await act(async () => { host.querySelector('.pick-list li[role="option"]')!.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true })); });
     expect(name().value).toBe('Pilsner');
     expect(JSON.parse(localStorage.getItem('brasserie-open:stock')!).malts[0]).toMatchObject({ ingredientId: 'pils', name: 'Pilsner' });
     await focus(name());

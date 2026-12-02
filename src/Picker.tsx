@@ -14,7 +14,7 @@ export function Picker<T extends { id: string; name: string; brand?: string }>(p
   const [hi, setHi] = useState(0);
   const handled = useRef(false);
   const plain = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-  const found = q === null ? [] : p.items.filter((x) => plain(`${x.brand ?? ''} ${x.name}`).includes(plain(q))).slice(0, 120);
+  const found = q === null ? [] : p.items.filter((x) => plain(`${x.brand ?? ''} ${x.name}`).includes(plain(q)));
   const shown = p.display ?? current?.name ?? p.freeText ?? '';
   const pick = (x: T, input: HTMLElement | null) => { handled.current = true; p.onPick(x.id); setQ(null); input?.blur(); };
   const leave = () => {
@@ -44,6 +44,7 @@ export function Picker<T extends { id: string; name: string; brand?: string }>(p
       />
       {q !== null && found.length > 0 && (
         <ul className="pick-list" role="listbox">
+          <li className="pick-info" role="presentation">{found.length} résultat{found.length > 1 ? 's' : ''}</li>
           {found.map((x, i) => (
             <li key={x.id} role="option" aria-selected={i === hi} className={i === hi ? 'on' : ''}
               onMouseDown={(e) => { e.preventDefault(); pick(x, e.currentTarget.closest('.picker')?.querySelector('input') ?? null); }}>

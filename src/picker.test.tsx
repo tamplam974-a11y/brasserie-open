@@ -26,7 +26,7 @@ describe('appel rapide dans la recette', () => {
       expect(input, label).not.toBeNull();
       await act(async () => { input.focus(); input.dispatchEvent(new FocusEvent('focusin', { bubbles: true })); });
       await act(async () => { type(input, query); });
-      const items = [...host.querySelectorAll('.pick-list li')].map((li) => li.textContent ?? '');
+      const items = [...host.querySelectorAll('.pick-list li[role="option"]')].map((li) => li.textContent ?? '');
       expect(items.length, `${label} : suggestions`).toBeGreaterThan(0);
       expect(items.some((t) => t.includes(expected)), `${label} : ${expected}`).toBe(true);
       await act(async () => { input.blur(); input.dispatchEvent(new FocusEvent('focusout', { bubbles: true })); });
@@ -37,7 +37,7 @@ describe('appel rapide dans la recette', () => {
     const input = host.querySelector<HTMLInputElement>('input[aria-label="Houblon"]')!;
     await act(async () => { input.focus(); input.dispatchEvent(new FocusEvent('focusin', { bubbles: true })); });
     await act(async () => { type(input, 'galaxy'); });
-    const li = host.querySelector<HTMLLIElement>('.pick-list li')!;
+    const li = host.querySelector<HTMLLIElement>('.pick-list li[role="option"]')!;
     await act(async () => { li.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true })); });
     expect(host.querySelector<HTMLInputElement>('input[aria-label="Houblon"]')!.value).toContain('Galaxy');
     expect(host.querySelector<HTMLInputElement>('input[aria-label="Alpha-acides en %"]')!.value).toBe('14');

@@ -327,3 +327,7 @@ tr.over td { box-shadow: inset 0 2px 0 var(--accent); }
 .irow.edit { display: block; }
 .irow.edit .iform { margin-bottom: 4px; }
 .irow.edit .ibtns .save, .irow.edit .ibtns .add { padding: 4px 10px; margin: 0; font-size: .85rem; }
+
+/* v0.43 : liste d'appel rapide sans limite de nombre, plus haute */
+.pick-list { max-height: min(60vh, 420px); }
+.pick-list li.pick-info { position: sticky; top: -4px; background: var(--card); color: var(--muted); font-size: .75rem; cursor: default; padding: 2px 8px 4px; }

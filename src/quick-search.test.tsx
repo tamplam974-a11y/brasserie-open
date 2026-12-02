@@ -20,7 +20,7 @@ describe('appel rapide pour la liste des recettes et le style', () => {
   const choose = async (label: string, query: string) => {
     await focus(field(label));
     await act(async () => { type(field(label), query); });
-    await act(async () => { host.querySelector('.pick-list li')!.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true })); });
+    await act(async () => { host.querySelector('.pick-list li[role="option"]')!.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true })); });
   };
 
   it('cherche un style par son nom ou son numéro', async () => {
@@ -42,7 +42,7 @@ describe('appel rapide pour la liste des recettes et le style', () => {
     expect(field('Nom de la recette').value).toBe('Ma recette');
     expect(field('Liste des recettes').value).toBe('Liste');
     await focus(field('Liste des recettes'));
-    expect([...host.querySelectorAll('.pick-list li')].map((li) => li.textContent).join('|')).toContain('Nouvelle recette');
+    expect([...host.querySelectorAll('.pick-list li[role="option"]')].map((li) => li.textContent).join('|')).toContain('Nouvelle recette');
     await act(async () => { root.unmount(); });
   });
 });
