@@ -169,3 +169,6 @@ Appel rapide : plus de limite de 120 éléments dans les listes (recettes, malts
 
 ## v0.44
 Mes recettes : un œil sur chaque recette (cartes et liste) ouvre une fenêtre de résumé (chiffres clés, malts, houblons avec IBU, levure, empâtage et eau, notes), avec Ouvrir la recette ; se ferme par ×, Fermer, Échap ou un clic à côté.
+
+## v0.45
+Densimètre : module de correction de la densité lue selon la température de l’échantillon et la température d’étalonnage du densimètre (°C ou °F), avec ajout du relevé corrigé aux relevés.

@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
+import { correctGravityForTemperature } from './engine';
 import { analyze, mergeReadings, parseReadings, type Reading } from './hydrometer';
 import { compute, type RecipeState } from './library';
 
 const KEY = 'brasserie-open:densimetre';
+const num = (s: string) => parseFloat(s.replace(',', '.'));
 const f = (x: number, d = 1) => x.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });
 const when = (t: number) => new Date(t).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 
@@ -49,6 +51,25 @@ export default function Hydrometer({ recipe }: { recipe: RecipeState | null }) {
   const [url, setUrl] = useState('');
   const [note, setNote] = useState('');
   const [man, setMan] = useState({ when: '', sg: '', temp: '' });
+  // Correction de la lecture du densimètre selon la température
+  const [ct, setCt] = useState({ sg: '1,050', temp: '25', calib: '20', unit: 'C' as 'C' | 'F' });
+  const toC = (x: number) => (ct.unit === 'F' ? ((x - 32) * 5) / 9 : x);
+  const [SG, T, K] = [num(ct.sg), num(ct.temp), num(ct.calib)];
+  const corrected = SG >= 0.98 && SG <= 1.2 && Number.isFinite(T) && Number.isFinite(K) ? correctGravityForTemperature(SG, toC(T), toC(K)) : null;
+  const changeUnit = (u: 'C' | 'F') => {
+    if (u === ct.unit) return;
+    const conv = (s: string) => {
+      const v = num(s);
+      if (!Number.isFinite(v)) return s;
+      return String(Math.round((u === 'F' ? (v * 9) / 5 + 32 : ((v - 32) * 5) / 9) * 10) / 10).replace('.', ',');
+    };
+    setCt({ ...ct, unit: u, temp: conv(ct.temp), calib: conv(ct.calib) });
+  };
+  const addCorrected = () => {
+    if (corrected === null) return;
+    setData((d) => mergeReadings(d, [{ t: Date.now(), sg: corrected, tempC: toC(T) }]));
+    setNote('Relevé corrigé ajouté.');
+  };
   useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(data.slice(-20000))); } catch { /* stockage indisponible */ } }, [data]);
   const expected = recipe ? compute(recipe) : null;
   const a = analyze(data, expected?.og);
@@ -73,6 +94,34 @@ export default function Hydrometer({ recipe }: { recipe: RecipeState | null }) {
   };
   return (
     <div className="wide">
+      <section>
+        <h2>Correction de la densité selon la température</h2>
+        <p className="hint">
+          Un densimètre est étalonné à une température précise, gravée sur son échelle (20 °C pour la plupart des modèles européens, 15,6 °C ou 60 °F pour beaucoup de modèles américains).
+          À une autre température, sa lecture est faussée : ce calcul donne la densité à la température d’étalonnage.
+        </p>
+        <div className="two">
+          <label className="field"><span>Densité lue au densimètre</span>
+            <input aria-label="Densité lue au densimètre" inputMode="decimal" value={ct.sg} onChange={(e) => setCt({ ...ct, sg: e.target.value })} /></label>
+          <label className="field"><span>Unité des températures</span>
+            <select aria-label="Unité des températures" value={ct.unit} onChange={(e) => changeUnit(e.target.value as 'C' | 'F')}>
+              <option value="C">°C</option><option value="F">°F</option>
+            </select></label>
+        </div>
+        <div className="two">
+          <label className="field"><span>Température de l’échantillon (°{ct.unit})</span>
+            <input aria-label="Température de l’échantillon" inputMode="decimal" value={ct.temp} onChange={(e) => setCt({ ...ct, temp: e.target.value })} /></label>
+          <label className="field"><span>Température d’étalonnage du densimètre (°{ct.unit})</span>
+            <input aria-label="Température d’étalonnage du densimètre" inputMode="decimal" value={ct.calib} onChange={(e) => setCt({ ...ct, calib: e.target.value })} /></label>
+        </div>
+        {corrected !== null ? (
+          <>
+            <div className="result"><span>Densité corrigée</span><strong>{f(corrected, 3)}</strong></div>
+            <div className="result"><span>Correction</span><strong>{corrected >= SG ? '+' : '−'} {f(Math.abs(corrected - SG) * 1000, 1)} point(s)</strong></div>
+            <button className="add" onClick={addCorrected}>Ajouter ce relevé corrigé aux relevés du densimètre</button>
+          </>
+        ) : <p className="hint">Saisissez une densité entre 0,980 et 1,200 et les deux températures.</p>}
+      </section>
       <section>
         <h2>Densimètre connecté</h2>
         <p className="hint">Importez les relevés d’un iSpindel, d’un Tilt, d’une RAPT Pill ou de tout appareil qui exporte un CSV (colonnes date, densité, température). Les densités en 1050, en SG ou en °Plato et les températures en °F sont reconnues.</p>
