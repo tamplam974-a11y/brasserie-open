@@ -166,3 +166,6 @@ Malts : le potentiel (1,037 pour un malt de base courant) remplace le rendement 
 
 ## v0.43
 Appel rapide : plus de limite de 120 éléments dans les listes (recettes, malts, houblons, levures, styles) ; le nombre de résultats est affiché en haut de la liste, qui est plus haute.
+
+## v0.44
+Mes recettes : un œil sur chaque recette (cartes et liste) ouvre une fenêtre de résumé (chiffres clés, malts, houblons avec IBU, levure, empâtage et eau, notes), avec Ouvrir la recette ; se ferme par ×, Fermer, Échap ou un clic à côté.

@@ -1,5 +1,6 @@
 import { useState, type DragEvent } from 'react';
 import { srmColor } from './beerColor';
+import RecipeSummary from './RecipeSummary';
 import { STYLES } from './data/styles';
 import { parseBeerXml, recipesToBeerXml } from './beerxml';
 import { downloadText } from './download';
@@ -7,6 +8,12 @@ import { compute, loadLibrary, recipeNumber, type RecipeState } from './library'
 import { parseRecipesCsv, recipesToCsv } from './recipesCsv';
 import { SORTS, sortItems, type Sort } from './recipeSort';
 
+/** Icône d’œil (trait), reprend la couleur du texte. */
+const EyeIcon = () => (
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" /><circle cx="12" cy="12" r="3" />
+  </svg>
+);
 const f = (x: number, d = 1) => x.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });
 
 /** Toutes les recettes mémorisées, en cartes ou en liste, réorganisables à la main. */
@@ -18,6 +25,7 @@ export default function Recipes({ onOpen, onDelete, onReorder, onImport, sort, o
   const [view, setView] = useState<'cards' | 'list'>('cards');
   const [q, setQ] = useState('');
   const [numQ, setNumQ] = useState('');
+  const [peek, setPeek] = useState<string | null>(null);
   const [drag, setDrag] = useState<string | null>(null);
   const [over, setOver] = useState<string | null>(null);
   const lib = loadLibrary();
@@ -111,6 +119,7 @@ export default function Recipes({ onOpen, onDelete, onReorder, onImport, sort, o
                 <p className="sub">{x.data.mrows.filter((m) => m.id).length} malt(s) · {x.data.hrows.filter((h) => h.id).length} houblon(s)</p>
                 <div className="cardbtns">
                   <button className="save" onClick={() => onOpen(x.id)}>Ouvrir</button>
+                  <button className="add eye" aria-label={`Voir le résumé de ${x.data.name}`} title="Voir le résumé" onClick={() => setPeek(x.id)}><EyeIcon /></button>
                   <button className="add danger" onClick={() => onDelete(x.id)}>Supprimer</button>
                   {manual && (
                     <span className="mv">
@@ -138,6 +147,7 @@ export default function Recipes({ onOpen, onDelete, onReorder, onImport, sort, o
                     <td>{x.r ? f(x.r.ibu, 0) : '–'}</td>
                     <td>{x.r ? f(x.r.ebc, 0) : '–'}</td>
                     <td className="rowbtns">
+                      <button className="x eye" aria-label={`Voir le résumé de ${x.data.name}`} title="Voir le résumé" onClick={() => setPeek(x.id)}><EyeIcon /></button>
                       <button className="add" onClick={() => onOpen(x.id)}>Ouvrir</button>
                       <button className="x" aria-label={`Supprimer ${x.data.name}`} title="Supprimer" onClick={() => onDelete(x.id)}>×</button>
                       {manual && (
@@ -159,6 +169,10 @@ export default function Recipes({ onOpen, onDelete, onReorder, onImport, sort, o
           {' '}Le tri choisi s’applique aussi à la liste déroulante « Liste » de la recette. Chiffres de la dernière version mémorisée de chaque recette.
         </p>
       </section>
+      {(() => {
+        const item = all.find((x) => x.id === peek);
+        return item ? <RecipeSummary data={item.data} onClose={() => setPeek(null)} onOpen={() => { setPeek(null); onOpen(item.id); }} /> : null;
+      })()}
     </div>
   );
 }

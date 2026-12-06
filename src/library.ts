@@ -17,7 +17,7 @@ export interface Library { current: string; items: { id: string; data: RecipeSta
 export const USE_DEFAULTS: Record<HopRow['use'], Partial<HopRow>> = {
   boil: { min: '60', temp: '100' }, fwh: { min: '60', temp: '100' }, hopstand: { min: '20', temp: '80' }, dryhop: { min: '0' }, mash: { min: '60', temp: '66' },
 };
-const USE_LABEL: Record<HopRow['use'], string> = { boil: 'Ébullition', fwh: 'FWH', hopstand: 'Hopstand', dryhop: 'Dry hop', mash: 'Mash hopping' };
+export const USE_LABEL: Record<HopRow['use'], string> = { boil: 'Ébullition', fwh: 'FWH', hopstand: 'Hopstand', dryhop: 'Dry hop', mash: 'Mash hopping' };
 
 const num = (s: string) => parseFloat(String(s).replace(',', '.'));
 const str = (v: unknown, d: string) => (typeof v === 'string' ? v : d);

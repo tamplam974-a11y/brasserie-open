@@ -331,3 +331,20 @@ tr.over td { box-shadow: inset 0 2px 0 var(--accent); }
 /* v0.43 : liste d'appel rapide sans limite de nombre, plus haute */
 .pick-list { max-height: min(60vh, 420px); }
 .pick-list li.pick-info { position: sticky; top: -4px; background: var(--card); color: var(--muted); font-size: .75rem; cursor: default; padding: 2px 8px 4px; }
+
+/* v0.44 : résumé d'une recette dans une fenêtre */
+.eye { display: inline-flex; align-items: center; justify-content: center; }
+.add.eye { padding: 4px 9px; }
+.x.eye { padding: 2px 6px; }
+.modal-back { position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, .5); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.modal { background: var(--card); color: var(--fg); border: 1px solid var(--line); border-radius: 14px; width: 100%; max-width: 760px; max-height: 90vh; overflow-y: auto; padding: 16px 18px; box-shadow: 0 12px 40px rgba(0, 0, 0, .35); }
+.modal h2 { margin: 0; font-size: 1.25rem; color: var(--fg); }
+.modal h3 { margin: 12px 0 4px; font-size: .95rem; }
+.modal p { margin: 3px 0; }
+.modal-head { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; }
+.modal-head > div { flex: 1; min-width: 0; }
+.modal-head .sub { margin: 0; }
+.swatch-dot { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--card); box-shadow: 0 0 0 1px var(--line); flex: none; }
+.modal-foot { display: flex; gap: 8px; margin-top: 14px; }
+.modal-foot .add, .modal-foot .save { margin: 0; }
+@media print { .modal-back { display: none; } }
