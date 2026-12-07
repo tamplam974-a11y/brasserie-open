@@ -609,9 +609,9 @@ export default function RecipeBuilder({ openRequest, deleteRequest, reorderReque
       {r ? (
         <>
           <Gauge label="Densité initiale" value={r.og} range={style.og} d={3} step={0.001} hint="Glissez pour ajuster la quantité de tous les malts" onDragStart={startDrag} onDrag={dragOg} />
+          <Gauge label="Amertume (IBU)" value={r.ibu} range={style.ibu} step={1} hint="Glissez pour ajuster les houblons amérisants (le dry hop ne change pas)" onDragStart={startDrag} onDrag={dragIbu} />
           <Gauge label="Densité finale" value={r.fg} range={style.fg} d={3} />
           <Gauge label="Alcool (% vol.)" value={r.abv} range={style.abv} />
-          <Gauge label="Amertume (IBU)" value={r.ibu} range={style.ibu} step={1} hint="Glissez pour ajuster les houblons amérisants (le dry hop ne change pas)" onDragStart={startDrag} onDrag={dragIbu} />
           <Gauge label="Couleur (EBC)" value={r.ebc} range={[style.srm[0] * 1.97, style.srm[1] * 1.97]} />
           <div className="ratiorow">
             <p className="hint">Rapport IBU/DI : {fmt(r.buGu, 2)}</p>
