@@ -4,6 +4,9 @@ import { HOPS, MALTS, YEASTS } from './data/ingredients';
 import { STYLES, type Range } from './data/styles';
 import { parseBeerXml, recipeToBeerXml } from './beerxml';
 import { gaugeHue } from './gauge';
+import { srmColor } from './beerColor';
+import CompareTabs from './CompareTabs';
+import { loadTabs, saveTabs } from './openTabs';
 import { Picker } from './Picker';
 import { sortItems, type Sort } from './recipeSort';
 import { FAMILIES, FAMILY_COLORS, aromaProfile } from './aroma';
@@ -171,6 +174,11 @@ export default function RecipeBuilder({ openRequest, deleteRequest, reorderReque
   onSnapshot?: (d: RecipeState) => void;
 }) {
   const [lib, setLib] = useState<Library>(loadLibrary);
+  // Recettes ouvertes en onglets ; les modifications non mémorisées des onglets inactifs sont gardées dans `drafts`.
+  const [tabs, setTabs] = useState<string[]>(() => loadTabs(lib));
+  const drafts = useRef<Record<string, RecipeState>>({});
+  const [cmp, setCmp] = useState(false);
+  useEffect(() => { saveTabs(tabs); }, [tabs]);
   const [init] = useState<RecipeState>(() => lib.items.find((x) => x.id === lib.current)!.data);
   const [name, setName] = useState(init.name);
   const [styleId, setStyleId] = useState(init.styleId);
@@ -221,7 +229,6 @@ export default function RecipeBuilder({ openRequest, deleteRequest, reorderReque
   const flash = (t: string) => { setMsg(t); setTimeout(() => setMsg(''), 2500); };
   const stored = lib.items.find((x) => x.id === lib.current);
   const dirty = !stored || JSON.stringify(stored.data) !== JSON.stringify(snapshot());
-  const guard = () => !dirty || window.confirm('Abandonner les modifications non mémorisées ?');
   const persist = (next: Library) => {
     setLib(next);
     try { saveLibrary(next); onLibraryChange?.(); return true; } catch { flash('Mémorisation impossible dans ce navigateur'); return false; }
@@ -232,16 +239,25 @@ export default function RecipeBuilder({ openRequest, deleteRequest, reorderReque
     const items = lib.items.map((x) => (x.id === lib.current ? { ...x, data: { ...snapshot(), name: nm } } : x));
     if (persist({ ...lib, items })) flash('Recette mémorisée ✓');
   };
+  /** Garde les modifications non mémorisées de la recette ouverte avant de passer à un autre onglet. */
+  const stashCurrent = () => {
+    if (dirty) drafts.current[lib.current] = snapshot(); else delete drafts.current[lib.current];
+  };
   const add = (data: RecipeState) => {
     const id = newId();
+    stashCurrent();
+    setTabs([...tabs, id]);
     persist({ current: id, items: [...lib.items, { id, data }] });
     load(data);
   };
   const addMany = (ds: RecipeState[]) => {
     const items = ds.map((data) => ({ id: newId(), data }));
     if (!items.length) return;
-    persist({ current: items[items.length - 1].id, items: [...lib.items, ...items] });
-    load(items[items.length - 1].data);
+    const last = items[items.length - 1];
+    stashCurrent();
+    setTabs([...tabs, last.id]);
+    persist({ current: last.id, items: [...lib.items, ...items] });
+    load(last.data);
   };
   const exportXml = () => {
     const url = URL.createObjectURL(new Blob([recipeToBeerXml(snapshot())], { type: 'application/xml' }));
@@ -252,7 +268,7 @@ export default function RecipeBuilder({ openRequest, deleteRequest, reorderReque
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
   const importXml = (file: File | undefined) => {
-    if (!file || !guard()) return;
+    if (!file) return;
     file.text().then((t) => {
       const ds = parseBeerXml(t);
       if (ds) { addMany(ds); flash(`${ds.length} recette(s) importée(s) ✓`); } else flash('BeerXML non reconnu');
@@ -260,7 +276,12 @@ export default function RecipeBuilder({ openRequest, deleteRequest, reorderReque
   };
   const createClone = () => {
     const nm = (saveAs ?? '').trim() || `${name.trim() || 'Recette'} (copie)`;
-    add({ ...snapshot(), name: nm });
+    const data = { ...snapshot(), name: nm };
+    const id = newId();
+    delete drafts.current[lib.current];
+    setTabs(tabs.map((t) => (t === lib.current ? id : t)));
+    persist({ current: id, items: [...lib.items, { id, data }] });
+    load(data);
     setSaveAs(null);
     flash('Clone créé ✓ : l’original est conservé');
   };
@@ -297,24 +318,59 @@ export default function RecipeBuilder({ openRequest, deleteRequest, reorderReque
     setResizeTo(null);
     flash(`Recette redimensionnée (×${fmt(nv / num(vol), 2)})`);
   };
-  const newRecipe = () => { if (guard()) add(blankRecipe('Nouvelle recette')); };
+  const newRecipe = () => add(blankRecipe('Nouvelle recette'));
+  /** Ouvre une recette dans un onglet (ou revient à son onglet) : les modifications des autres onglets sont gardées. */
   const switchTo = (id: string) => {
     const it = lib.items.find((x) => x.id === id);
-    if (!it || id === lib.current || !guard()) return;
+    if (!it || id === lib.current) return;
+    stashCurrent();
+    setTabs(tabs.includes(id) ? tabs : [...tabs, id]);
     persist({ ...lib, current: id });
-    load(it.data);
+    const draft = drafts.current[id];
+    delete drafts.current[id];
+    load(draft ?? it.data);
+  };
+  const tabData = (id: string): RecipeState => (id === lib.current ? snapshot() : drafts.current[id] ?? lib.items.find((x) => x.id === id)!.data);
+  const tabDirty = (id: string) => {
+    const d = drafts.current[id], st = lib.items.find((x) => x.id === id);
+    return !!d && !!st && JSON.stringify(d) !== JSON.stringify(st.data);
+  };
+  const closeTab = (id: string) => {
+    if (tabs.length < 2) return;
+    const isActive = id === lib.current;
+    if ((isActive ? dirty : tabDirty(id)) && !window.confirm(`Fermer « ${tabData(id).name.trim() || 'Sans titre'} » sans mémoriser les modifications ?`)) return;
+    const rest = tabs.filter((t) => t !== id);
+    delete drafts.current[id];
+    setTabs(rest);
+    if (!isActive) return;
+    const next = rest[Math.min(tabs.indexOf(id), rest.length - 1)];
+    const it = lib.items.find((x) => x.id === next)!;
+    const draft = drafts.current[next];
+    delete drafts.current[next];
+    persist({ ...lib, current: next });
+    load(draft ?? it.data);
   };
   const removeId = (target: string) => {
     const item = lib.items.find((x) => x.id === target);
     if (!item || !window.confirm(`Supprimer « ${item.data.name} » ?`)) return;
     const items = lib.items.filter((x) => x.id !== target);
+    delete drafts.current[target];
     if (!items.length) {
       const d = blankRecipe('Nouvelle recette');
       const id = newId();
+      setTabs([id]);
       persist({ current: id, items: [{ id, data: d }] });
       load(d);
-    } else if (target === lib.current) { persist({ current: items[0].id, items }); load(items[0].data); }
-    else persist({ ...lib, items });
+      return;
+    }
+    const rest = tabs.filter((t) => t !== target);
+    if (target !== lib.current) { setTabs(rest); persist({ ...lib, items }); return; }
+    const next = rest[Math.min(tabs.indexOf(target), rest.length - 1)] ?? items[0].id;
+    const draft = drafts.current[next];
+    delete drafts.current[next];
+    setTabs(rest.includes(next) ? rest : [...rest, next]);
+    persist({ current: next, items });
+    load(draft ?? items.find((x) => x.id === next)!.data);
   };
   const exportHtml = () => {
     const url = URL.createObjectURL(new Blob([recipeToHtml(snapshot())], { type: 'text/html' }));
@@ -325,7 +381,7 @@ export default function RecipeBuilder({ openRequest, deleteRequest, reorderReque
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
   const importHtml = (file: File | undefined) => {
-    if (!file || !guard()) return;
+    if (!file) return;
     file.text().then((t) => {
       const d = parseRecipeHtml(t);
       if (d) { add(d); flash('Recette importée ✓'); } else flash('Fichier non reconnu');
@@ -359,11 +415,31 @@ export default function RecipeBuilder({ openRequest, deleteRequest, reorderReque
   const totalKg = mrows.reduce((s, m) => s + (num(m.kg) || 0), 0);
   return (
     <section className="recipe">
+      <div className="rtabs" role="tablist" aria-label="Recettes ouvertes">
+        {tabs.filter((id) => lib.items.some((x) => x.id === id)).map((id) => {
+          const active = id === lib.current;
+          const d = tabData(id);
+          const res = compute(d);
+          const edited = active ? dirty : tabDirty(id);
+          const label = d.name.trim() || 'Sans titre';
+          return (
+            <div key={id} role="tab" tabIndex={0} aria-selected={active} className={active ? 'rtab on' : 'rtab'}
+              title={`${label}${res ? ` — DI ${fmt(res.og, 3)} · IBU ${fmt(res.ibu, 0)} · EBC ${fmt(res.ebc, 0)} · ${fmt(res.abv)} %` : ''}${edited ? ' — modifications non mémorisées' : ''}`}
+              onClick={() => switchTo(id)}
+              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); switchTo(id); } }}>
+              <span className="rtab-dot" style={{ background: res ? srmColor(res.srm) : 'var(--line)' }} />
+              <span className="rtab-name">{edited ? '• ' : ''}{label}</span>
+              {tabs.length > 1 && <button className="rtab-x" aria-label={`Fermer ${label}`} title="Fermer l’onglet" onClick={(e) => { e.stopPropagation(); closeTab(id); }}>×</button>}
+            </div>
+          );
+        })}
+        {tabs.length > 1 && <button className="add rtab-cmp" onClick={() => setCmp(true)} title="Comparer les recettes ouvertes">Comparer</button>}
+      </div>
       <div className="inputs">
       <div className="libbar libstack">
         <div className="libline">
           <Picker className="lib" label="Liste des recettes" display="Liste" placeholder="Chercher une recette…" value=""
-            items={sortItems(lib.items, sort ?? 'manual').map((x) => ({ id: x.id, name: x.data.name, brand: x.id === lib.current ? 'ouverte' : undefined }))}
+            items={sortItems(lib.items, sort ?? 'manual').map((x) => ({ id: x.id, name: x.data.name, brand: x.id === lib.current ? 'ouverte' : tabs.includes(x.id) ? 'onglet' : undefined }))}
             onPick={switchTo} />
           <input className="nm rname" aria-label="Nom de la recette" placeholder="Nom de la recette" title="Modifiez le nom, puis cliquez sur Mémoriser" value={name} onChange={(e) => setName(e.target.value)} />
           <button className="save" onClick={save}>Mémoriser</button>
@@ -544,6 +620,10 @@ export default function RecipeBuilder({ openRequest, deleteRequest, reorderReque
         </>
       ) : <p className="hint">Choisissez une levure pour voir son profil (atténuation de 75 % supposée en attendant).</p>}
       </aside>
+      {cmp && (
+        <CompareTabs activeId={lib.current} onPick={switchTo} onClose={() => setCmp(false)}
+          rows={tabs.filter((id) => lib.items.some((x) => x.id === id)).map((id) => ({ id, data: tabData(id), edited: id === lib.current ? dirty : tabDirty(id) }))} />
+      )}
     </section>
   );
 }
