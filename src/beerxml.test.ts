@@ -59,3 +59,16 @@ describe('BeerXML et mash hopping', () => {
     expect(back.hrows[2].min).toBe('60');
   });
 });
+
+describe('BeerXML et date de brassage', () => {
+  it('exporte et relit la date, et lit une date au format ISO', () => {
+    const d = { ...defaultRecipe('Datée'), brewDate: '11/26' };
+    const xml = recipeToBeerXml(d);
+    expect(xml).toContain('<DATE>11/26</DATE>');
+    expect(parseBeerXml(xml)![0].brewDate).toBe('11/26');
+    expect(parseBeerXml(xml.replace('<DATE>11/26</DATE>', '<DATE>2025-03-14</DATE>'))![0].brewDate).toBe('03/25');
+    expect(parseBeerXml(recipeToBeerXml(defaultRecipe('Sans')))![0].brewDate).toBe('');
+    expect(recipeToBeerXml(defaultRecipe('Sans'))).not.toContain('<DATE>');
+  });
+});
+

@@ -29,7 +29,7 @@ export default function BrewSheet({ recipe: d }: { recipe: RecipeState | null })
         <p className="sub">
           {style ? `${style.id} – ${style.name}` : d.styleId} · {d.vol} L · rendement {d.eff} %
         </p>
-        <p>Date : <Blank w={110} /> &nbsp; Brasseur : <Blank w={140} /> &nbsp; N° de brassin : <Blank w={60} /></p>
+        <p>Date : {d.brewDate ? <b>{d.brewDate}</b> : <Blank w={110} />} &nbsp; Brasseur : <Blank w={140} /> &nbsp; N° de brassin : <Blank w={60} /></p>
         {r && (
           <div className="chips">
             {[['DI', f(r.og, 3)], ['DF', f(r.fg, 3)], ['Alcool', `${f(r.abv)} %`], ['IBU', f(r.ibu, 0)], ['EBC', f(r.ebc, 0)]].map(([k, v]) => (

@@ -7,12 +7,12 @@ import { defaultRecipe, sanitize, type HopRow, type MaltRow, type MashStep, type
 const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
 const cell = (v: string) => (/[;"\n\r]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
 const USE_OUT: Record<HopRow['use'], string> = { boil: 'ébullition', fwh: 'FWH', hopstand: 'hopstand', dryhop: 'dry hop', mash: 'mash hopping' };
-const HEADER = 'recette;style;volume_l;rendement;levure;section;nom;quantite;ebc;alpha;usage;minutes;temp_c';
+const HEADER = 'recette;style;volume_l;rendement;levure;date;section;nom;quantite;ebc;alpha;usage;minutes;temp_c';
 
 export function recipesToCsv(ds: RecipeState[]): string {
   const rows: string[][] = [];
   for (const d of ds) {
-    const head = [d.name, d.styleId, d.vol, d.eff, YEASTS.find((y) => y.id === d.yeastId)?.name ?? ''];
+    const head = [d.name, d.styleId, d.vol, d.eff, YEASTS.find((y) => y.id === d.yeastId)?.name ?? '', d.brewDate];
     const start = rows.length;
     for (const m of d.mrows) {
       if (!m.id) continue;
@@ -39,7 +39,7 @@ export function parseRecipesCsv(text: string): RecipeState[] | null {
   const head = rows[0].map(norm);
   const i = {
     name: head.indexOf('recette'), style: head.indexOf('style'), vol: head.indexOf('volumel'), eff: head.indexOf('rendement'),
-    yeast: head.indexOf('levure'), sec: head.indexOf('section'), item: head.indexOf('nom'), qty: head.indexOf('quantite'),
+    yeast: head.indexOf('levure'), date: head.indexOf('date'), sec: head.indexOf('section'), item: head.indexOf('nom'), qty: head.indexOf('quantite'),
     ebc: head.indexOf('ebc'), aa: head.indexOf('alpha'), use: head.indexOf('usage'), min: head.indexOf('minutes'), temp: head.indexOf('tempc'),
   };
   if (i.name < 0 || i.sec < 0 || i.item < 0) return null;
@@ -80,7 +80,7 @@ export function parseRecipesCsv(text: string): RecipeState[] | null {
         mash.push({ name: item || 'Palier', temp: get(r, i.temp), min: get(r, i.min) });
       }
     }
-    out.push(sanitize({ ...d0, name, styleId, yeastId, vol: first(i.vol) || d0.vol, eff: first(i.eff) || d0.eff, mrows, hrows, mash: mash.length ? mash : d0.mash }));
+    out.push(sanitize({ ...d0, name, brewDate: first(i.date), styleId, yeastId, vol: first(i.vol) || d0.vol, eff: first(i.eff) || d0.eff, mrows, hrows, mash: mash.length ? mash : d0.mash }));
   }
   return out.length ? out : null;
 }

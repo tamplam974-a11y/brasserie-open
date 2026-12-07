@@ -27,7 +27,7 @@ export default function CompareTabs({ rows, activeId, onPick, onClose }: {
         <div className="stkwrap">
           <table className="tbl tight cmp">
             <thead>
-              <tr><th>Recette</th><th>Style</th><th>Volume</th><th>DI</th><th>DF</th><th>Alcool</th><th>IBU</th><th>EBC</th><th>IBU/DI</th></tr>
+              <tr><th>Recette</th><th>Style</th><th>Date</th><th>Volume</th><th>DI</th><th>DF</th><th>Alcool</th><th>IBU</th><th>EBC</th><th>IBU/DI</th></tr>
             </thead>
             <tbody>
               {rows.map(({ id, data: d, edited }) => {
@@ -36,6 +36,7 @@ export default function CompareTabs({ rows, activeId, onPick, onClose }: {
                   <tr key={id} className={id === activeId ? 'on' : ''}>
                     <td><button className="linklike" onClick={() => { onPick(id); onClose(); }}>{edited ? '• ' : ''}{d.name.trim() || 'Sans titre'}</button></td>
                     <td>{STYLES.find((s) => s.id === d.styleId)?.name ?? '–'}</td>
+                    <td>{d.brewDate || '–'}</td>
                     <td>{d.vol} L</td>
                     <td>{r ? f(r.og, 3) : '–'}</td><td>{r ? f(r.fg, 3) : '–'}</td><td>{r ? `${f(r.abv)} %` : '–'}</td>
                     <td>{r ? f(r.ibu, 0) : '–'}</td><td>{r ? f(r.ebc, 0) : '–'}</td><td>{r ? f(r.buGu, 2) : '–'}</td>

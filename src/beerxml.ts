@@ -44,7 +44,7 @@ function recipeXml(d: RecipeState): string {
   const noteText = notesToText(d.notes);
   const notesXml = noteText ? t('NOTES', noteText) : '';
   void strikeC;
-  return `<RECIPE>${t('NAME', d.name)}${t('VERSION', 1)}${t('TYPE', 'All Grain')}${t('BREWER', 'Brasserie Open')}${t('BATCH_SIZE', fix(num(d.vol) || 0))}${t('BOIL_SIZE', fix(water?.preBoilL ?? (num(d.vol) || 0)))}${t('BOIL_TIME', fix(num(d.water.boil) || 60, 0))}${t('EFFICIENCY', fix(num(d.eff) || 0, 1))}${styleXml}<HOPS>${hops}</HOPS><FERMENTABLES>${ferm}</FERMENTABLES><MISCS></MISCS><YEASTS>${yeastXml}</YEASTS><WATERS></WATERS><MASH>${t('NAME', 'Mash')}${t('VERSION', 1)}${t('GRAIN_TEMP', fix(num(d.water.grainTemp) || 20, 1))}<MASH_STEPS>${steps}</MASH_STEPS></MASH>${calc}${notesXml}</RECIPE>`;
+  return `<RECIPE>${t('NAME', d.name)}${t('VERSION', 1)}${t('TYPE', 'All Grain')}${t('BREWER', 'Brasserie Open')}${d.brewDate ? t('DATE', d.brewDate) : ''}${t('BATCH_SIZE', fix(num(d.vol) || 0))}${t('BOIL_SIZE', fix(water?.preBoilL ?? (num(d.vol) || 0)))}${t('BOIL_TIME', fix(num(d.water.boil) || 60, 0))}${t('EFFICIENCY', fix(num(d.eff) || 0, 1))}${styleXml}<HOPS>${hops}</HOPS><FERMENTABLES>${ferm}</FERMENTABLES><MISCS></MISCS><YEASTS>${yeastXml}</YEASTS><WATERS></WATERS><MASH>${t('NAME', 'Mash')}${t('VERSION', 1)}${t('GRAIN_TEMP', fix(num(d.water.grainTemp) || 20, 1))}<MASH_STEPS>${steps}</MASH_STEPS></MASH>${calc}${notesXml}</RECIPE>`;
 }
 
 const wrap = (parts: string[]) => `<?xml version="1.0" encoding="UTF-8"?>\n<RECIPES>\n${parts.join('\n')}\n</RECIPES>\n`;
@@ -99,7 +99,7 @@ function fromRecipe(el: Element): RecipeState {
   const mashEl = all('MASH')[0];
   const batch = numOf(el, 'BATCH_SIZE'), eff = numOf(el, 'EFFICIENCY'), boil = numOf(el, 'BOIL_TIME');
   return sanitize({
-    ...d0, name: child(el, 'NAME') || 'Recette importée', notes: notesFromText(child(el, 'NOTES')), styleId, yeastId, mrows, hrows,
+    ...d0, name: child(el, 'NAME') || 'Recette importée', brewDate: child(el, 'DATE'), notes: notesFromText(child(el, 'NOTES')), styleId, yeastId, mrows, hrows,
     vol: Number.isFinite(batch) ? fmtN(batch) : d0.vol,
     eff: Number.isFinite(eff) ? fmtN(eff, 1) : d0.eff,
     mash: mash.length ? mash : d0.mash,

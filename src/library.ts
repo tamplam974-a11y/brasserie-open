@@ -9,7 +9,7 @@ export interface MashStep { name: string; temp: string; min: string }
 export interface WaterParams { ratio: string; absorb: string; evap: string; boil: string; loss: string; grainTemp: string }
 export interface Notes { before: string; during: string; after: string }
 export interface RecipeState {
-  name: string; styleId: string; vol: string; eff: string; yeastId: string;
+  name: string; brewDate: string; styleId: string; vol: string; eff: string; yeastId: string;
   mrows: MaltRow[]; hrows: HopRow[]; mash: MashStep[]; water: WaterParams; notes: Notes;
 }
 export interface Library { current: string; items: { id: string; data: RecipeState }[] }
@@ -25,9 +25,36 @@ const str = (v: unknown, d: string) => (typeof v === 'string' ? v : d);
 const STYLE_ALIAS: Record<string, string> = { '27': '17D' };
 export const newId = () => Math.random().toString(36).slice(2, 9);
 
+/**
+ * Date de brassage : mois et année sur deux chiffres, « 11/26 ».
+ * Accepte « 11/26 », « 11/2026 », « 1 26 », « 1126 » et « 2026-11(-19) ». Renvoie '' si vide et null si la saisie n'est pas une date.
+ */
+export function normalizeBrewDate(s: string): string | null {
+  const t = s.trim();
+  if (!t) return '';
+  let month: number, year: string;
+  const iso = /^(\d{4})-(\d{1,2})(?:-\d{1,2})?$/.exec(t);
+  const other = /^(\d{1,2})\s*[/.\- ]\s*(\d{2}|\d{4})$/.exec(t) ?? /^(\d{2})(\d{2}|\d{4})$/.exec(t);
+  if (iso) { month = Number(iso[2]); year = iso[1]; }
+  else if (other) { month = Number(other[1]); year = other[2]; }
+  else return null;
+  if (month < 1 || month > 12) return null;
+  return `${String(month).padStart(2, '0')}/${year.slice(-2)}`;
+}
+
+/** Clé de tri d’une date de brassage (année puis mois) ; -1 si la recette n’a pas de date. */
+export function brewDateKey(s: string): number {
+  const m = /^(\d{2})\/(\d{2})$/.exec(s);
+  if (!m) return -1;
+  const yy = Number(m[2]);
+  return (yy >= 70 ? 1900 + yy : 2000 + yy) * 100 + Number(m[1]);
+}
+
+export const currentBrewDate = (now = new Date()): string => `${String(now.getMonth() + 1).padStart(2, '0')}/${String(now.getFullYear()).slice(-2)}`;
+
 export function defaultRecipe(name = 'Ma recette'): RecipeState {
   return {
-    name, styleId: '21A', vol: '20', eff: '72', yeastId: 'us05',
+    name, brewDate: '', styleId: '21A', vol: '20', eff: '72', yeastId: 'us05',
     mrows: [{ id: 'pale', kg: '5' }, { id: 'cara30', kg: '0,5' }],
     hrows: [
       { id: 'magnum', grams: '15', aa: '13', use: 'boil', min: '60', temp: '100' },
@@ -42,7 +69,7 @@ export function defaultRecipe(name = 'Ma recette'): RecipeState {
 /** Nouvelle recette : une seule ligne vide pour les malts, les houblons et la levure. */
 export function blankRecipe(name = 'Nouvelle recette'): RecipeState {
   return {
-    ...defaultRecipe(name), yeastId: '',
+    ...defaultRecipe(name), brewDate: currentBrewDate(), yeastId: '',
     mrows: [{ id: '', kg: '' }],
     hrows: [{ id: '', grams: '', aa: '', use: 'boil', min: '60', temp: '100' }],
   };
@@ -55,6 +82,7 @@ export function sanitize(raw: unknown, fallbackName = 'Ma recette'): RecipeState
   const w = (o.water && typeof o.water === 'object' ? o.water : {}) as Record<string, unknown>;
   return {
     name: d.name,
+    brewDate: normalizeBrewDate(str(o.brewDate, '')) ?? '',
     styleId: STYLES.some((s) => s.id === (STYLE_ALIAS[String(o.styleId)] ?? o.styleId)) ? (STYLE_ALIAS[String(o.styleId)] ?? (o.styleId as string)) : d.styleId,
     vol: str(o.vol, d.vol),
     eff: str(o.eff, d.eff),
@@ -182,7 +210,7 @@ export function recipeToHtml(d: RecipeState): string {
 <title>${esc(d.name)} – Brasserie Open</title>
 <style>body{font:16px/1.5 system-ui,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#23272c}h1{margin:0}h2{margin:22px 0 6px;font-size:1.1rem;border-bottom:1px solid #d0d4d9}table{border-collapse:collapse;width:100%}td{padding:4px 8px;border-bottom:1px solid #e3e5e8}small{color:#646c75}@media print{body{margin:0}}</style></head><body>
 <h1>${esc(d.name)}</h1>
-<small>Style ${esc(style ? `${style.id} – ${style.name}` : d.styleId)} · ${esc(d.vol)} L · rendement ${esc(d.eff)} % · levure : ${esc(yeast?.name ?? d.yeastId)}</small>
+<small>${d.brewDate ? `Brassage ${esc(d.brewDate)} · ` : ''}Style ${esc(style ? `${style.id} – ${style.name}` : d.styleId)} · ${esc(d.vol)} L · rendement ${esc(d.eff)} % · levure : ${esc(yeast?.name ?? d.yeastId)}</small>
 ${bilan ? `<h2>Bilan</h2><table>${bilan}</table>` : ''}
 <h2>Malts</h2><table>${malts}</table>
 <h2>Houblons</h2><table>${hops}</table>

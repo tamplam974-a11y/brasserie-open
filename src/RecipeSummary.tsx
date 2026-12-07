@@ -32,7 +32,7 @@ export default function RecipeSummary({ data: d, onClose, onOpen }: { data: Reci
           <span className="swatch-dot" style={{ background: r ? srmColor(r.srm) : 'var(--line)' }} />
           <div>
             <h2>{d.name}</h2>
-            <p className="sub">{style ? `${style.id} – ${style.name}` : d.styleId} · {d.vol} L · rendement {d.eff} %</p>
+            <p className="sub">{style ? `${style.id} – ${style.name}` : d.styleId} · {d.vol} L · rendement {d.eff} %{d.brewDate ? ` · brassage ${d.brewDate}` : ''}</p>
           </div>
           <button ref={closeRef} className="x" aria-label="Fermer" title="Fermer" onClick={onClose}>×</button>
         </div>

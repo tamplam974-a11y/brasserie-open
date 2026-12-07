@@ -36,7 +36,7 @@ describe('anciens styles', () => {
   });
 });
 
-import { blankRecipe, compute as compute2, notesFromText, notesToText, preBoilGravity, recipeNumber, scaleRecipe } from './library';
+import { blankRecipe, brewDateKey, currentBrewDate, normalizeBrewDate, compute as compute2, notesFromText, notesToText, preBoilGravity, recipeNumber, scaleRecipe } from './library';
 describe('redimensionnement et notes', () => {
   it('passe de 20 à 30 L en gardant densité et IBU', () => {
     const d = defaultRecipe();
@@ -152,6 +152,37 @@ describe('densité avant ébullition', () => {
   });
   it('est absente quand le calcul est impossible', () => {
     expect(preBoilGravity({ ...defaultRecipe(), vol: '' })).toBeNull();
+  });
+});
+
+describe('date de brassage', () => {
+  it('se normalise en mois/année sur deux chiffres', () => {
+    for (const [saisie, attendu] of [['11/26', '11/26'], ['11/2026', '11/26'], ['1/26', '01/26'], ['1 26', '01/26'], ['11.26', '11/26'], ['11-26', '11/26'], ['1126', '11/26'], ['112026', '11/26'], ['2026-11', '11/26'], ['2026-11-19', '11/26'], ['  03 / 25 ', '03/25'], ['', ''], ['   ', '']] as const) {
+      expect(normalizeBrewDate(saisie), saisie).toBe(attendu);
+    }
+    for (const mauvais of ['13/26', '00/26', 'abc', '11/2', '11/26/1', '2026-13', '1/2/3']) expect(normalizeBrewDate(mauvais), mauvais).toBeNull();
+  });
+  it('se trie par année puis par mois, les recettes sans date comptant pour rien', () => {
+    expect(brewDateKey('11/26')).toBe(202611);
+    expect(brewDateKey('03/25')).toBeLessThan(brewDateKey('11/26'));
+    expect(brewDateKey('12/25')).toBeLessThan(brewDateKey('01/26'));
+    expect(brewDateKey('06/99')).toBe(199906);
+    expect(brewDateKey('')).toBe(-1);
+  });
+  it('est conservée par sanitize, effacée si elle est invalide, et vide par défaut', () => {
+    expect(sanitize({ brewDate: '11/2026' }).brewDate).toBe('11/26');
+    expect(sanitize({ brewDate: 'n’importe quoi' }).brewDate).toBe('');
+    expect(sanitize({}).brewDate).toBe('');
+    expect(defaultRecipe().brewDate).toBe('');
+  });
+  it('prend le mois en cours pour une nouvelle recette', () => {
+    expect(currentBrewDate(new Date(2026, 10, 19))).toBe('11/26');
+    expect(currentBrewDate(new Date(2027, 0, 5))).toBe('01/27');
+    expect(blankRecipe().brewDate).toBe(currentBrewDate());
+  });
+  it('figure dans la fiche HTML', () => {
+    expect(recipeToHtml({ ...defaultRecipe('Datée'), brewDate: '11/26' })).toContain('Brassage 11/26');
+    expect(recipeToHtml(defaultRecipe('Sans date'))).not.toContain('Brassage');
   });
 });
 

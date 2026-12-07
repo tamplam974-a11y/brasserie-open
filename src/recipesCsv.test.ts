@@ -47,3 +47,17 @@ describe('CSV et mash hopping', () => {
     expect(back.hrows[2]).toMatchObject({ id: 'saaz', use: 'mash', min: '60', grams: '20' });
   });
 });
+
+describe('CSV et date de brassage', () => {
+  it('exporte et relit la date, et relit un ancien CSV sans colonne date', () => {
+    const d = { ...defaultRecipe('Datée CSV'), brewDate: '11/26' };
+    const csv = recipesToCsv([d]);
+    expect(csv.split('\n')[0]).toContain('levure;date;section');
+    expect(parseRecipesCsv(csv)![0].brewDate).toBe('11/26');
+    const ancien = 'recette;style;volume_l;rendement;levure;section;nom;quantite;ebc;alpha;usage;minutes;temp_c\nVieille;21A;20;72;;malt;Pale Ale;5;;;;;\n';
+    expect(parseRecipesCsv(ancien)![0].brewDate).toBe('');
+    const tableur = csv.replace(';11/26;', ';2026-11;');
+    expect(parseRecipesCsv(tableur)![0].brewDate).toBe('11/26');
+  });
+});
+

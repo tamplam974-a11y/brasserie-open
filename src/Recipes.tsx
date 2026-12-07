@@ -107,7 +107,7 @@ export default function Recipes({ onOpen, onDelete, onReorder, onImport, sort, o
               <article className={cls('rcard', x.id)} key={x.id} {...dnd(x.id)}>
                 <div className="swatch" style={{ background: x.r ? srmColor(x.r.srm) : 'var(--line)' }} />
                 <h3>{x.data.name}{x.current && <small> · ouverte</small>}</h3>
-                <p className="sub">{styleLabel(x)} · {x.data.vol} L</p>
+                <p className="sub">{styleLabel(x)} · {x.data.vol} L{x.data.brewDate ? ` · brassage ${x.data.brewDate}` : ''}</p>
                 {x.r && (
                   <dl className="stats">
                     <div><dt>DI</dt><dd>{f(x.r.og, 3)}</dd></div>
@@ -134,12 +134,13 @@ export default function Recipes({ onOpen, onDelete, onReorder, onImport, sort, o
         ) : (
           <div className="tablewrap">
             <table className="tbl tight">
-              <thead><tr><th /><th>Recette</th><th>Style</th><th>Vol.</th><th>DI</th><th>Alcool</th><th>IBU</th><th>EBC</th><th /></tr></thead>
+              <thead><tr><th /><th>Recette</th><th>Date</th><th>Style</th><th>Vol.</th><th>DI</th><th>Alcool</th><th>IBU</th><th>EBC</th><th /></tr></thead>
               <tbody>
                 {rows.map((x) => (
                   <tr key={x.id} className={cls('', x.id).trim()} {...dnd(x.id)}>
                     <td><i className="dot" style={{ background: x.r ? srmColor(x.r.srm) : 'var(--line)' }} /></td>
                     <td><b>{x.data.name}</b>{x.current && <small> · ouverte</small>}</td>
+                    <td>{x.data.brewDate || '–'}</td>
                     <td>{styleLabel(x)}</td>
                     <td>{x.data.vol} L</td>
                     <td>{x.r ? f(x.r.og, 3) : '–'}</td>

@@ -13,7 +13,7 @@ import { sortItems, type Sort } from './recipeSort';
 import { FAMILIES, FAMILY_COLORS, aromaProfile } from './aroma';
 import { YEAST_COLORS, YEAST_FAMILIES, yeastProfile } from './yeastProfile';
 import {
-  USE_DEFAULTS, blankRecipe, compute, computeWater, defaultRecipe, loadLibrary, preBoilGravity, newId, parseRecipeHtml, recipeToHtml,
+  USE_DEFAULTS, blankRecipe, compute, computeWater, defaultRecipe, loadLibrary, normalizeBrewDate, preBoilGravity, newId, parseRecipeHtml, recipeToHtml,
   saveLibrary, scaleRecipe, type HopRow, type Library, type MaltRow, type MashStep, type Notes, type RecipeState, type WaterParams,
 } from './library';
 
@@ -182,6 +182,7 @@ export default function RecipeBuilder({ openRequest, deleteRequest, reorderReque
   useEffect(() => { saveTabs(tabs); }, [tabs]);
   const [init] = useState<RecipeState>(() => lib.items.find((x) => x.id === lib.current)!.data);
   const [name, setName] = useState(init.name);
+  const [brewDate, setBrewDate] = useState(init.brewDate);
   const [styleId, setStyleId] = useState(init.styleId);
   const [vol, setVol] = useState(init.vol);
   const [eff, setEff] = useState(init.eff);
@@ -195,9 +196,9 @@ export default function RecipeBuilder({ openRequest, deleteRequest, reorderReque
   const [resizeTo, setResizeTo] = useState<string | null>(null);
   const [saveAs, setSaveAs] = useState<string | null>(null);
   const [msg, setMsg] = useState('');
-  const snapshot = (): RecipeState => ({ name, styleId, vol, eff, yeastId, mrows, hrows, mash, water, notes });
+  const snapshot = (): RecipeState => ({ name, brewDate: normalizeBrewDate(brewDate) ?? brewDate, styleId, vol, eff, yeastId, mrows, hrows, mash, water, notes });
   const apply = (d: RecipeState) => {
-    setName(d.name); setStyleId(d.styleId); setVol(d.vol); setEff(d.eff); setYeastId(d.yeastId);
+    setName(d.name); setBrewDate(d.brewDate); setStyleId(d.styleId); setVol(d.vol); setEff(d.eff); setYeastId(d.yeastId);
     setM(d.mrows); setH(d.hrows); setMash(d.mash); setWater(d.water); setNotes(d.notes);
   };
   // Historique pour « Retour » : les modifications rapprochées (moins de 0,6 s) forment une seule étape.
@@ -234,7 +235,9 @@ export default function RecipeBuilder({ openRequest, deleteRequest, reorderReque
     setLib(next);
     try { saveLibrary(next); onLibraryChange?.(); return true; } catch { flash('Mémorisation impossible dans ce navigateur'); return false; }
   };
+  const dateBad = normalizeBrewDate(brewDate) === null;
   const save = () => {
+    if (dateBad) { flash('Date de brassage invalide : format MM/AA, par exemple 11/26'); return; }
     const nm = name.trim() || 'Sans titre';
     setName(nm);
     const items = lib.items.map((x) => (x.id === lib.current ? { ...x, data: { ...snapshot(), name: nm } } : x));
@@ -276,6 +279,7 @@ export default function RecipeBuilder({ openRequest, deleteRequest, reorderReque
     });
   };
   const createClone = () => {
+    if (dateBad) { flash('Date de brassage invalide : format MM/AA, par exemple 11/26'); return; }
     const nm = (saveAs ?? '').trim() || `${name.trim() || 'Recette'} (copie)`;
     const data = { ...snapshot(), name: nm };
     const id = newId();
@@ -443,6 +447,9 @@ export default function RecipeBuilder({ openRequest, deleteRequest, reorderReque
             items={sortItems(lib.items, sort ?? 'manual').map((x) => ({ id: x.id, name: x.data.name, brand: x.id === lib.current ? 'ouverte' : tabs.includes(x.id) ? 'onglet' : undefined }))}
             onPick={switchTo} />
           <input className="nm rname" aria-label="Nom de la recette" placeholder="Nom de la recette" title="Modifiez le nom, puis cliquez sur Mémoriser" value={name} onChange={(e) => setName(e.target.value)} />
+          <input className={dateBad ? 'nm rdate bad' : 'nm rdate'} aria-label="Date de brassage (mois/année)" placeholder="MM/AA" title="Date de brassage : mois/année, par exemple 11/26"
+            inputMode="numeric" maxLength={7} value={brewDate} onChange={(e) => setBrewDate(e.target.value)}
+            onBlur={() => { const n = normalizeBrewDate(brewDate); if (n !== null) setBrewDate(n); }} />
           <button className="save" onClick={save}>Mémoriser</button>
           <button className="add" onClick={() => setSaveAs(saveAs === null ? `${name.trim() || 'Recette'} (copie)` : null)}>Enregistrer sous</button>
         </div>

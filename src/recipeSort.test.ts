@@ -25,4 +25,11 @@ describe('tri des recettes', () => {
   it('revient à l’ordre manuel si rien n’est mémorisé', () => {
     expect(loadSort()).toBe('manual');
   });
+  it('trie par date de brassage, les plus récentes d’abord, sans date à la fin', () => {
+    const d = (name: string, brewDate: string) => ({ data: { ...defaultRecipe(name), brewDate } });
+    const ys = [d('sans', ''), d('ancienne', '03/25'), d('récente', '11/26'), d('milieu', '01/26')];
+    expect(names(sortItems(ys, 'date'))).toEqual(['récente', 'milieu', 'ancienne', 'sans']);
+    expect(names(ys)).toEqual(['sans', 'ancienne', 'récente', 'milieu']);
+  });
 });
+

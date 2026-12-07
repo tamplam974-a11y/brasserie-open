@@ -1,10 +1,10 @@
-import { compute, recipeNumber, type RecipeState } from './library';
+import { brewDateKey, compute, recipeNumber, type RecipeState } from './library';
 
 /** Tri des recettes, partagé entre l’onglet « Mes recettes » et la liste déroulante « Liste » de la recette. */
-export type Sort = 'manual' | 'name' | 'num' | 'numdesc' | 'abv' | 'ibu' | 'ebc' | 'og';
+export type Sort = 'manual' | 'name' | 'num' | 'numdesc' | 'date' | 'abv' | 'ibu' | 'ebc' | 'og';
 
 export const SORTS: [Sort, string][] = [
-  ['manual', 'Ordre manuel'], ['name', 'Trier par nom'], ['num', 'Numéro croissant'], ['numdesc', 'Numéro décroissant'],
+  ['manual', 'Ordre manuel'], ['name', 'Trier par nom'], ['num', 'Numéro croissant'], ['numdesc', 'Numéro décroissant'], ['date', 'Date de brassage (récentes d’abord)'],
   ['abv', 'Alcool décroissant'], ['ibu', 'Amertume décroissante'], ['ebc', 'Couleur décroissante'], ['og', 'Densité décroissante'],
 ];
 
@@ -34,6 +34,7 @@ export function sortItems<T extends { data: RecipeState }>(items: T[], sort: Sor
       return sort === 'num' ? na - nb : nb - na;
     });
   }
+  if (sort === 'date') return [...items].sort((a, b) => brewDateKey(b.data.brewDate) - brewDateKey(a.data.brewDate));
   const value = new Map(items.map((x) => [x, compute(x.data)?.[sort] ?? 0]));
   return [...items].sort((a, b) => (value.get(b) ?? 0) - (value.get(a) ?? 0));
 }

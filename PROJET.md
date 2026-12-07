@@ -181,3 +181,6 @@ Bilan de la recette : une choppe à la couleur estimée de la bière (SRM/EBC), 
 
 ## v0.48
 Onglet « Turbid mash » : calculateur indépendant des recettes pour l’empâtage traditionnel du lambic (turbid.ts) : eau d’empâtage, eaux bouillantes à ajouter à chaque palier, moût trouble prélevé puis remis (température après retour), eau de rinçage, volume après ébullition. Valeurs d’exemple inspirées d’un déroulé publié ; saisies mémorisées dans le navigateur.
+
+## v0.49
+Date de brassage (mois/année, « 11/26 ») : champ à droite du nom de la recette, enregistré avec elle, affiché dans Mes recettes (cartes et liste), le résumé, la comparaison des onglets, la fiche de brassage et la fiche HTML ; tri « Date de brassage » ; exportée et relue en BeerXML (DATE) et en CSV (colonne date). Boutons Mémoriser et Enregistrer sous plus étroits. Une nouvelle recette prend le mois en cours.
