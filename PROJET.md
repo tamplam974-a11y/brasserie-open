@@ -178,3 +178,6 @@ Recettes ouvertes en onglets dans l’éditeur, comme dans BeerSmith : « Liste 
 
 ## v0.47
 Bilan de la recette : une choppe à la couleur estimée de la bière (SRM/EBC), à droite du rapport IBU/DI (BeerMug.tsx).
+
+## v0.48
+Onglet « Turbid mash » : calculateur indépendant des recettes pour l’empâtage traditionnel du lambic (turbid.ts) : eau d’empâtage, eaux bouillantes à ajouter à chaque palier, moût trouble prélevé puis remis (température après retour), eau de rinçage, volume après ébullition. Valeurs d’exemple inspirées d’un déroulé publié ; saisies mémorisées dans le navigateur.

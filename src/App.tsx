@@ -9,6 +9,7 @@ import Carbonation from './Carbonation';
 import Hydrometer from './Hydrometer';
 import BackupTab from './BackupTab';
 import StockTab from './StockTab';
+import TurbidMash from './TurbidMash';
 import SettingsTab from './SettingsTab';
 import { loadSort, saveSort, type Sort } from './recipeSort';
 import { LAST_BACKUP_KEY } from './backup';
@@ -239,6 +240,7 @@ const TOOLS: { id: string; label: string; view: (c: Ctx) => ReactElement }[] = [
   { id: 'houblons', label: 'Houblons', view: () => <HopsTab /> },
   { id: 'styles', label: 'Styles', view: () => <StylesTab /> },
   { id: 'fiche', label: 'Fiche de brassage', view: (c) => <BrewSheet recipe={c.current()} /> },
+  { id: 'turbid', label: 'Turbid mash', view: () => <TurbidMash /> },
   { id: 'carbo', label: 'Carbonatation', view: (c) => <Carbonation recipe={c.current()} /> },
   { id: 'densimetre', label: 'Densimètre', view: (c) => <Hydrometer recipe={c.current()} /> },
   { id: 'sauvegarde', label: 'Sauvegarde', view: () => <BackupTab /> },
