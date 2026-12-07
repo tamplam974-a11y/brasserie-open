@@ -4,6 +4,7 @@ import { HOPS, MALTS, YEASTS } from './data/ingredients';
 import { STYLES, type Range } from './data/styles';
 import { parseBeerXml, recipeToBeerXml } from './beerxml';
 import { gaugeHue } from './gauge';
+import BeerMug from './BeerMug';
 import { srmColor } from './beerColor';
 import CompareTabs from './CompareTabs';
 import { loadTabs, saveTabs } from './openTabs';
@@ -605,7 +606,10 @@ export default function RecipeBuilder({ openRequest, deleteRequest, reorderReque
           <Gauge label="Alcool (% vol.)" value={r.abv} range={style.abv} />
           <Gauge label="Amertume (IBU)" value={r.ibu} range={style.ibu} step={1} hint="Glissez pour ajuster les houblons amérisants (le dry hop ne change pas)" onDragStart={startDrag} onDrag={dragIbu} />
           <Gauge label="Couleur (EBC)" value={r.ebc} range={[style.srm[0] * 1.97, style.srm[1] * 1.97]} />
-          <p className="hint">Rapport IBU/DI : {fmt(r.buGu, 2)}</p>
+          <div className="ratiorow">
+            <p className="hint">Rapport IBU/DI : {fmt(r.buGu, 2)}</p>
+            <BeerMug srm={r.srm} ebc={r.ebc} />
+          </div>
         </>
       ) : <p className="hint">Saisissez un volume et un rendement valides.</p>}
       <h3>Association des houblons</h3>

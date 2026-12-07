@@ -175,3 +175,6 @@ Densimètre : module de correction de la densité lue selon la température de l
 
 ## v0.46
 Recettes ouvertes en onglets dans l’éditeur, comme dans BeerSmith : « Liste », « Nouvelle », « Ouvrir » (Mes recettes) ou une importation ouvrent la recette dans un nouvel onglet sans perdre les modifications non mémorisées des autres (pastille •, détail des chiffres en info-bulle) ; × ferme un onglet (confirmation s’il y a des modifications) ; bouton Comparer : tableau DI, DF, alcool, IBU, EBC des recettes ouvertes. La liste des onglets ouverts est mémorisée dans le navigateur.
+
+## v0.47
+Bilan de la recette : une choppe à la couleur estimée de la bière (SRM/EBC), à droite du rapport IBU/DI (BeerMug.tsx).
