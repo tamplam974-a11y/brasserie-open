@@ -1,7 +1,7 @@
 /** Export et import BeerXML 1.0. Les ingrédients inconnus à l’import sont créés comme ingrédients personnalisés. */
-import { HOPS, MALTS, YEASTS, addHop, addMalt, addYeast } from './data/ingredients';
+import { HOPS, MALTS, YEASTS, addHop, addMalt, addYeast, type Yeast } from './data/ingredients';
 import { STYLES } from './data/styles';
-import { compute, computeWater, defaultRecipe, notesFromText, notesToText, sanitize, type HopRow, type RecipeState } from './library';
+import { compute, computeWater, defaultRecipe, notesFromText, notesToText, sanitize, yeastIds, type HopRow, type RecipeState } from './library';
 
 const num = (s: string) => parseFloat(String(s).replace(',', '.'));
 const esc = (s: string | number) =>
@@ -18,7 +18,6 @@ function recipeXml(d: RecipeState): string {
   const r = compute(d);
   const { water, strikeC } = computeWater(d);
   const style = STYLES.find((s) => s.id === d.styleId);
-  const yeast = YEASTS.find((y) => y.id === d.yeastId);
   const ferm = d.mrows.map((m) => {
     const k = MALTS.find((x) => x.id === m.id);
     if (!k) return '';
@@ -31,9 +30,11 @@ function recipeXml(d: RecipeState): string {
     const time = h.use === 'dryhop' ? '0' : fix(num(h.min) || 0, 0);
     return `<HOP>${t('NAME', k.name)}${t('VERSION', 1)}${t('ALPHA', fix(num(h.aa) || 0, 2))}${t('AMOUNT', fix((num(h.grams) || 0) / 1000))}${t('USE', USE_OUT[h.use])}${t('TIME', time)}${h.use === 'hopstand' ? t('X_TEMP', fix(num(h.temp) || 0, 0)) : ''}</HOP>`;
   }).join('');
-  const temps = yeast ? /(\d+)\D+(\d+)/.exec(yeast.tempC) : null;
-  const liquid = yeast?.brand === 'Wyeast' || yeast?.brand === 'White Labs';
-  const yeastXml = !yeast ? '' : `<YEAST>${t('NAME', yeast.name)}${t('VERSION', 1)}${t('TYPE', yeast.lager ? 'Lager' : 'Ale')}${t('FORM', liquid ? 'Liquid' : 'Dry')}${t('AMOUNT', liquid ? '0.1' : '0.011')}${t('ATTENUATION', fix(yeast.attenuationPct, 1))}${temps ? t('MIN_TEMPERATURE', temps[1]) + t('MAX_TEMPERATURE', temps[2]) : ''}</YEAST>`;
+  const yeastXml = yeastIds(d).map((id) => YEASTS.find((y) => y.id === id)).filter((y): y is Yeast => !!y).map((yeast) => {
+    const temps = /(\d+)\D+(\d+)/.exec(yeast.tempC);
+    const liquid = yeast.brand === 'Wyeast' || yeast.brand === 'White Labs';
+    return `<YEAST>${t('NAME', yeast.name)}${t('VERSION', 1)}${t('TYPE', yeast.lager ? 'Lager' : 'Ale')}${t('FORM', liquid ? 'Liquid' : 'Dry')}${t('AMOUNT', liquid ? '0.1' : '0.011')}${t('ATTENUATION', fix(yeast.attenuationPct, 1))}${temps ? t('MIN_TEMPERATURE', temps[1]) + t('MAX_TEMPERATURE', temps[2]) : ''}</YEAST>`;
+  }).join('');
   const steps = d.mash.map((s, i) =>
     `<MASH_STEP>${t('NAME', s.name || 'Palier')}${t('VERSION', 1)}${t('TYPE', 'Infusion')}${t('STEP_TEMP', fix(num(s.temp) || 0, 1))}${t('STEP_TIME', fix(num(s.min) || 0, 0))}${i === 0 && water ? t('INFUSE_AMOUNT', fix(water.strikeL, 1)) : ''}</MASH_STEP>`).join('');
   const m = style ? /^(\d+)([A-Za-z]*)$/.exec(style.id) : null;
@@ -79,17 +80,16 @@ function fromRecipe(el: Element): RecipeState {
       min: use === 'dryhop' ? '0' : fmtN(numOf(h, 'TIME', 0), 0), temp: fmtN(numOf(h, 'X_TEMP', 80), 0),
     };
   });
-  let yeastId = d0.yeastId;
-  const y = all('YEAST')[0];
-  if (y) {
+  const yeastsFound = all('YEAST').map((y) => {
     const name = child(y, 'NAME') || 'Levure importée';
     const lo = numOf(y, 'MIN_TEMPERATURE'), hi = numOf(y, 'MAX_TEMPERATURE');
-    yeastId = byName(YEASTS, name)?.id ?? addYeast({
+    return byName(YEASTS, name)?.id ?? addYeast({
       name, attenuationPct: numOf(y, 'ATTENUATION', 75),
       tempC: Number.isFinite(lo) && Number.isFinite(hi) ? `${Math.round(lo)}–${Math.round(hi)}` : '',
       lager: child(y, 'TYPE').toLowerCase() === 'lager',
     });
-  }
+  });
+  const yeastId = yeastsFound[0] ?? d0.yeastId;
   const st = all('STYLE')[0];
   const sid = st ? `${child(st, 'CATEGORY_NUMBER')}${child(st, 'STYLE_LETTER')}`.toUpperCase() : '';
   const styleId = STYLES.find((s) => s.id.toUpperCase() === sid)?.id ?? d0.styleId;
@@ -99,7 +99,7 @@ function fromRecipe(el: Element): RecipeState {
   const mashEl = all('MASH')[0];
   const batch = numOf(el, 'BATCH_SIZE'), eff = numOf(el, 'EFFICIENCY'), boil = numOf(el, 'BOIL_TIME');
   return sanitize({
-    ...d0, name: child(el, 'NAME') || 'Recette importée', brewDate: child(el, 'DATE'), notes: notesFromText(child(el, 'NOTES')), styleId, yeastId, mrows, hrows,
+    ...d0, name: child(el, 'NAME') || 'Recette importée', brewDate: child(el, 'DATE'), notes: notesFromText(child(el, 'NOTES')), styleId, yeastId, extraYeasts: yeastsFound.slice(1), mrows, hrows,
     vol: Number.isFinite(batch) ? fmtN(batch) : d0.vol,
     eff: Number.isFinite(eff) ? fmtN(eff, 1) : d0.eff,
     mash: mash.length ? mash : d0.mash,

@@ -2,7 +2,7 @@
 import { HOPS, MALTS, YEASTS, addHop, addMalt, addYeast } from './data/ingredients';
 import { STYLES } from './data/styles';
 import { parseCsv, toNum } from './csv';
-import { defaultRecipe, sanitize, type HopRow, type MaltRow, type MashStep, type RecipeState } from './library';
+import { defaultRecipe, sanitize, yeastIds, type HopRow, type MaltRow, type MashStep, type RecipeState } from './library';
 
 const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
 const cell = (v: string) => (/[;"\n\r]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
@@ -12,7 +12,7 @@ const HEADER = 'recette;style;volume_l;rendement;levure;date;section;nom;quantit
 export function recipesToCsv(ds: RecipeState[]): string {
   const rows: string[][] = [];
   for (const d of ds) {
-    const head = [d.name, d.styleId, d.vol, d.eff, YEASTS.find((y) => y.id === d.yeastId)?.name ?? '', d.brewDate];
+    const head = [d.name, d.styleId, d.vol, d.eff, yeastIds(d).map((id) => YEASTS.find((y) => y.id === id)?.name ?? '').filter(Boolean).join(' + '), d.brewDate];
     const start = rows.length;
     for (const m of d.mrows) {
       if (!m.id) continue;
@@ -58,8 +58,9 @@ export function parseRecipesCsv(text: string): RecipeState[] | null {
     const first = (k: number) => rs.map((r) => get(r, k)).find(Boolean) ?? '';
     const styleRaw = first(i.style);
     const styleId = STYLES.find((s) => norm(s.id) === norm(styleRaw) || norm(s.name) === norm(styleRaw))?.id ?? d0.styleId;
-    const yeastName = first(i.yeast);
-    const yeastId = yeastName ? (byName(YEASTS, yeastName)?.id ?? addYeast({ name: yeastName, attenuationPct: 75, tempC: '' })) : d0.yeastId;
+    const yeastsFound = first(i.yeast).split('+').map((x) => x.trim()).filter(Boolean)
+      .map((n) => byName(YEASTS, n)?.id ?? addYeast({ name: n, attenuationPct: 75, tempC: '' }));
+    const yeastId = yeastsFound[0] ?? d0.yeastId;
     const mrows: MaltRow[] = [], hrows: HopRow[] = [], mash: MashStep[] = [];
     for (const r of rs) {
       const section = norm(get(r, i.sec)), item = get(r, i.item);
@@ -80,7 +81,7 @@ export function parseRecipesCsv(text: string): RecipeState[] | null {
         mash.push({ name: item || 'Palier', temp: get(r, i.temp), min: get(r, i.min) });
       }
     }
-    out.push(sanitize({ ...d0, name, brewDate: first(i.date), styleId, yeastId, vol: first(i.vol) || d0.vol, eff: first(i.eff) || d0.eff, mrows, hrows, mash: mash.length ? mash : d0.mash }));
+    out.push(sanitize({ ...d0, name, brewDate: first(i.date), styleId, yeastId, extraYeasts: yeastsFound.slice(1), vol: first(i.vol) || d0.vol, eff: first(i.eff) || d0.eff, mrows, hrows, mash: mash.length ? mash : d0.mash }));
   }
   return out.length ? out : null;
 }

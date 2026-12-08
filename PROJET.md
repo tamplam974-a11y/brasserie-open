@@ -193,3 +193,6 @@ Bilan comparé : le curseur Amertume (IBU) passe en deuxième position, juste ap
 
 ## v0.52
 Turbid mash refondu d’après le programme de Cantillon : les volumes sont exprimés par kilo de grain (empâtage épais 0,63 L/kg à 45 °C ; eau bouillante 0,91 L/kg vers 58 °C avec 0,26 L/kg de moût trouble soutiré ; 1,29 L/kg vers 65 °C avec 1,05 L/kg soutirés ; 1,29 L/kg vers 72 °C ; retour du moût trouble vers 75 °C) et l’appli en déduit les litres, y compris les soutirages, pour le grain saisi. Page resserrée en deux colonnes (programme à gauche, résultats à droite). Les saisies de la version précédente (clé turbid) ne sont plus utilisées.
+
+## v0.53
+Recette : plusieurs levures (bouton + Levure sous la levure principale ; × pour retirer). Modèle : yeastId (principale) + extraYeasts ; yeastIds(d) les liste. Densité finale : atténuation la plus élevée ; profil de levure : valeur la plus forte de chaque famille ; exportées en BeerXML (plusieurs YEAST), CSV (« A + B »), fiche HTML, fiche de brassage et résumé.

@@ -407,3 +407,9 @@ tr.over td { box-shadow: inset 0 2px 0 var(--accent); }
 .turbid .result { padding: 2px 0; font-size: .84rem; gap: 6px; }
 .turbid .tbl th, .turbid .tbl td { padding: 3px 6px; font-size: .8rem; }
 @media (max-width: 900px) { .turbid { grid-template-columns: minmax(0, 1fr); } }
+
+/* v0.53 : plusieurs levures */
+.row.yrow.more { grid-template-columns: minmax(0, 1fr) 64px 84px 22px; }
+.yadd { display: flex; align-items: center; gap: 10px; margin: 2px 0 6px; }
+.yadd .add { margin: 0; padding: 3px 10px; font-size: .85rem; }
+.yadd .hint { margin: 0; font-size: .78rem; }

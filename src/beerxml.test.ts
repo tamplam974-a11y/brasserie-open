@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { YEASTS } from './data/ingredients';
 import { describe, expect, it } from 'vitest';
 import { MALTS } from './data/ingredients';
 import { parseBeerXml, recipeToBeerXml } from './beerxml';
@@ -69,6 +70,19 @@ describe('BeerXML et date de brassage', () => {
     expect(parseBeerXml(xml.replace('<DATE>11/26</DATE>', '<DATE>2025-03-14</DATE>'))![0].brewDate).toBe('03/25');
     expect(parseBeerXml(recipeToBeerXml(defaultRecipe('Sans')))![0].brewDate).toBe('');
     expect(recipeToBeerXml(defaultRecipe('Sans'))).not.toContain('<DATE>');
+  });
+});
+
+describe('BeerXML et plusieurs levures', () => {
+  it('exporte une balise YEAST par levure et les relit dans l’ordre', () => {
+    const second = YEASTS.find((y) => y.id !== 'us05')!.id;
+    const d = { ...defaultRecipe('Mixte'), yeastId: 'us05', extraYeasts: [second] };
+    const xml = recipeToBeerXml(d);
+    expect((xml.match(/<YEAST>/g) ?? []).length).toBe(2);
+    const back = parseBeerXml(xml)![0];
+    expect(back.yeastId).toBe('us05');
+    expect(back.extraYeasts).toEqual([second]);
+    expect(parseBeerXml(recipeToBeerXml(defaultRecipe('Une seule')))![0].extraYeasts).toEqual([]);
   });
 });
 

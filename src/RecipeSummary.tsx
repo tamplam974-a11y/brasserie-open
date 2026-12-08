@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { srmColor } from './beerColor';
 import { HOPS, MALTS, YEASTS } from './data/ingredients';
 import { STYLES } from './data/styles';
-import { USE_LABEL, compute, computeWater, preBoilGravity, type RecipeState } from './library';
+import { USE_LABEL, compute, computeWater, preBoilGravity, yeastIds, type RecipeState } from './library';
 
 const f = (x: number, d = 1) => x.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });
 const num = (s: string) => parseFloat(String(s).replace(',', '.'));
@@ -13,7 +13,7 @@ export default function RecipeSummary({ data: d, onClose, onOpen }: { data: Reci
   const { water, strikeC } = computeWater(d);
   const pre = preBoilGravity(d);
   const style = STYLES.find((s) => s.id === d.styleId);
-  const yeast = YEASTS.find((y) => y.id === d.yeastId);
+  const yeasts = yeastIds(d).map((id) => YEASTS.find((y) => y.id === id)).filter((y): y is NonNullable<typeof y> => !!y);
   const kg = d.mrows.reduce((s, m) => s + (num(m.kg) || 0), 0);
   const closeRef = useRef<HTMLButtonElement>(null);
   const close = useRef(onClose);
@@ -71,8 +71,8 @@ export default function RecipeSummary({ data: d, onClose, onOpen }: { data: Reci
             ))}
           </tbody>
         </table>
-        <h3>Levure</h3>
-        <p>{yeast ? `${yeast.name} · atténuation ${yeast.attenuationPct} %${yeast.tempC ? ` · ${yeast.tempC} °C` : ''}` : 'Aucune levure choisie.'}</p>
+        <h3>Levure{yeasts.length > 1 ? 's' : ''}</h3>
+        {yeasts.length ? yeasts.map((y) => <p key={y.id}>{`${y.name} · atténuation ${y.attenuationPct} %${y.tempC ? ` · ${y.tempC} °C` : ''}`}</p>) : <p>Aucune levure choisie.</p>}
         <h3>Empâtage et eau</h3>
         <p>{d.mash.length ? d.mash.map((s) => `${s.name} ${s.temp} °C, ${s.min} min`).join(' · ') : 'Aucun palier.'}</p>
         {water && (

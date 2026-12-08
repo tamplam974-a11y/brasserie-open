@@ -1,3 +1,4 @@
+import { YEASTS } from './data/ingredients';
 import { describe, expect, it } from 'vitest';
 import { MALTS } from './data/ingredients';
 import { defaultRecipe } from './library';
@@ -58,6 +59,19 @@ describe('CSV et date de brassage', () => {
     expect(parseRecipesCsv(ancien)![0].brewDate).toBe('');
     const tableur = csv.replace(';11/26;', ';2026-11;');
     expect(parseRecipesCsv(tableur)![0].brewDate).toBe('11/26');
+  });
+});
+
+describe('CSV et plusieurs levures', () => {
+  it('écrit « A + B » et relit les deux levures', () => {
+    const second = YEASTS.find((y) => y.id !== 'us05')!.id;
+    const d = { ...defaultRecipe('Mixte CSV'), yeastId: 'us05', extraYeasts: [second] };
+    const csv = recipesToCsv([d]);
+    expect(csv).toContain(' + ');
+    const back = parseRecipesCsv(csv)![0];
+    expect(back.yeastId).toBe('us05');
+    expect(back.extraYeasts).toEqual([second]);
+    expect(parseRecipesCsv(recipesToCsv([defaultRecipe('Seule')]))![0].extraYeasts).toEqual([]);
   });
 });
 

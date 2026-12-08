@@ -1,6 +1,6 @@
 import { HOPS, MALTS, YEASTS } from './data/ingredients';
 import { STYLES } from './data/styles';
-import { compute, computeWater, preBoilGravity, type RecipeState } from './library';
+import { compute, computeWater, preBoilGravity, yeastIds, type RecipeState } from './library';
 import { boilSchedule } from './sheet';
 
 const num = (s: string) => parseFloat(String(s).replace(',', '.'));
@@ -18,7 +18,8 @@ export default function BrewSheet({ recipe: d }: { recipe: RecipeState | null })
   const { water, strikeC } = computeWater(d);
   const pre = preBoilGravity(d);
   const style = STYLES.find((s) => s.id === d.styleId);
-  const yeast = YEASTS.find((y) => y.id === d.yeastId);
+  const yeasts = yeastIds(d).map((id) => YEASTS.find((y) => y.id === id) ?? { name: id, tempC: '' });
+  const yeastTemp = yeasts.find((y) => y.tempC)?.tempC;
   const kg = d.mrows.reduce((s, m) => s + (num(m.kg) || 0), 0);
   const notes: [string, string][] = [['Avant', d.notes.before], ['Pendant', d.notes.during], ['Après', d.notes.after]];
   return (
@@ -63,7 +64,7 @@ export default function BrewSheet({ recipe: d }: { recipe: RecipeState | null })
             ))}
           </tbody>
         </table>
-        <p><Check /> Levure : <b>{yeast?.name ?? d.yeastId}</b>{yeast?.tempC ? ` · fermentation ${yeast.tempC} °C` : ''}</p>
+        <p><Check /> Levure{yeasts.length > 1 ? 's' : ''} : <b>{yeasts.map((y) => y.name).join(' + ') || '–'}</b>{yeastTemp ? ` · fermentation ${yeastTemp} °C` : ''}</p>
       </section>
       <section>
         <h3>Eau et empâtage</h3>

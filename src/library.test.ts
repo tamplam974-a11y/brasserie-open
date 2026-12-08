@@ -36,7 +36,8 @@ describe('anciens styles', () => {
   });
 });
 
-import { blankRecipe, brewDateKey, currentBrewDate, normalizeBrewDate, compute as compute2, notesFromText, notesToText, preBoilGravity, recipeNumber, scaleRecipe } from './library';
+import { YEASTS } from './data/ingredients';
+import { blankRecipe, brewDateKey, yeastIds, currentBrewDate, normalizeBrewDate, compute as compute2, notesFromText, notesToText, preBoilGravity, recipeNumber, scaleRecipe } from './library';
 describe('redimensionnement et notes', () => {
   it('passe de 20 à 30 L en gardant densité et IBU', () => {
     const d = defaultRecipe();
@@ -183,6 +184,41 @@ describe('date de brassage', () => {
   it('figure dans la fiche HTML', () => {
     expect(recipeToHtml({ ...defaultRecipe('Datée'), brewDate: '11/26' })).toContain('Brassage 11/26');
     expect(recipeToHtml(defaultRecipe('Sans date'))).not.toContain('Brassage');
+  });
+});
+
+describe('plusieurs levures', () => {
+  const sorted = [...YEASTS].sort((a, b) => a.attenuationPct - b.attenuationPct);
+  const low = sorted[0], high = sorted[sorted.length - 1];
+  it('liste la levure principale puis les autres, sans les lignes vides', () => {
+    expect(yeastIds({ yeastId: 'us05', extraYeasts: [low.id, '', high.id] })).toEqual(['us05', low.id, high.id]);
+    expect(yeastIds({ yeastId: '', extraYeasts: [] })).toEqual([]);
+    expect(defaultRecipe().extraYeasts).toEqual([]);
+    expect(blankRecipe().extraYeasts).toEqual([]);
+  });
+  it('nettoie les levures supplémentaires à la lecture', () => {
+    expect(sanitize({ yeastId: 'us05', extraYeasts: [low.id, low.id, 'inconnue', 'us05', 5] }).extraYeasts).toEqual([low.id]);
+    expect(sanitize({ yeastId: 'us05' }).extraYeasts).toEqual([]);
+    expect(sanitize({ yeastId: 'us05', extraYeasts: 'oups' }).extraYeasts).toEqual([]);
+    const promue = sanitize({ yeastId: '', extraYeasts: [low.id, high.id] });
+    expect(promue.yeastId).toBe(low.id);
+    expect(promue.extraYeasts).toEqual([high.id]);
+    expect(sanitize({ yeastId: '', extraYeasts: [] }).yeastId).toBe('');
+  });
+  it('retient l’atténuation la plus élevée pour la densité finale', () => {
+    const seul = { ...defaultRecipe(), yeastId: low.id };
+    const duo = { ...seul, extraYeasts: [high.id] };
+    const solo = compute2({ ...defaultRecipe(), yeastId: high.id })!;
+    expect(compute2(duo)!.fg).toBeCloseTo(solo.fg, 10);
+    if (high.attenuationPct > low.attenuationPct) expect(compute2(duo)!.fg).toBeLessThan(compute2(seul)!.fg);
+    expect(compute2({ ...defaultRecipe(), yeastId: high.id, extraYeasts: [low.id] })!.fg).toBeCloseTo(solo.fg, 10);
+    expect(compute2({ ...defaultRecipe(), yeastId: '', extraYeasts: [] })!.attenuationPct).toBeCloseTo(75, 6);
+  });
+  it('apparaissent toutes dans la fiche HTML', () => {
+    const html = recipeToHtml({ ...defaultRecipe('Mixte'), yeastId: low.id, extraYeasts: [high.id] });
+    expect(html).toContain('levures :');
+    expect(html).toContain(low.name.replace(/&/g, '&amp;'));
+    expect(html).toContain(high.name.replace(/&/g, '&amp;'));
   });
 });
 

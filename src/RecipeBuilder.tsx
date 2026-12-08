@@ -194,6 +194,7 @@ export default function RecipeBuilder({ openRequest, deleteRequest, reorderReque
   const [vol, setVol] = useState(init.vol);
   const [eff, setEff] = useState(init.eff);
   const [yeastId, setYeastId] = useState(init.yeastId);
+  const [extraYeasts, setExtraYeasts] = useState<string[]>(init.extraYeasts);
   const [mrows, setM] = useState<MaltRow[]>(init.mrows);
   const [hrows, setH] = useState<HopRow[]>(init.hrows);
   const [mash, setMash] = useState<MashStep[]>(init.mash);
@@ -203,9 +204,9 @@ export default function RecipeBuilder({ openRequest, deleteRequest, reorderReque
   const [resizeTo, setResizeTo] = useState<string | null>(null);
   const [saveAs, setSaveAs] = useState<string | null>(null);
   const [msg, setMsg] = useState('');
-  const snapshot = (): RecipeState => ({ name, brewDate: normalizeBrewDate(brewDate) ?? brewDate, styleId, vol, eff, yeastId, mrows, hrows, mash, water, notes });
+  const snapshot = (): RecipeState => ({ name, brewDate: normalizeBrewDate(brewDate) ?? brewDate, styleId, vol, eff, yeastId, extraYeasts, mrows, hrows, mash, water, notes });
   const apply = (d: RecipeState) => {
-    setName(d.name); setBrewDate(d.brewDate); setStyleId(d.styleId); setVol(d.vol); setEff(d.eff); setYeastId(d.yeastId);
+    setName(d.name); setBrewDate(d.brewDate); setStyleId(d.styleId); setVol(d.vol); setEff(d.eff); setYeastId(d.yeastId); setExtraYeasts(d.extraYeasts);
     setM(d.mrows); setH(d.hrows); setMash(d.mash); setWater(d.water); setNotes(d.notes);
   };
   // Historique pour « Retour » : les modifications rapprochées (moins de 0,6 s) forment une seule étape.
@@ -401,6 +402,7 @@ export default function RecipeBuilder({ openRequest, deleteRequest, reorderReque
   };
   const style = STYLES.find((s) => s.id === styleId) ?? STYLES[0];
   const yeast = YEASTS.find((y) => y.id === yeastId);
+  const allYeasts = [yeastId, ...extraYeasts].map((id) => YEASTS.find((y) => y.id === id)).filter((y): y is NonNullable<typeof y> => !!y);
   const V = num(vol), E = num(eff);
   const valid = V > 0 && E > 0;
   const r = compute(snapshot());
@@ -588,6 +590,21 @@ export default function RecipeBuilder({ openRequest, deleteRequest, reorderReque
         <output className="pct" aria-label="Atténuation typique">{yeast ? `${yeast.attenuationPct} %` : '–'}</output>
         <output className="pct" aria-label="Température de fermentation">{yeast?.tempC ? `${yeast.tempC} °C` : '–'}</output>
       </div>
+      {extraYeasts.map((yid, i) => {
+        const y2 = YEASTS.find((y) => y.id === yid);
+        return (
+          <div className="row yrow more" key={i}>
+            <Picker label={`Levure ${i + 2}`} items={YEASTS} value={yid} onPick={(id) => setExtraYeasts(extraYeasts.map((x, j) => (j === i ? id : x)))} />
+            <output className="pct" aria-label={`Atténuation de la levure ${i + 2}`}>{y2 ? `${y2.attenuationPct} %` : '–'}</output>
+            <output className="pct" aria-label={`Température de la levure ${i + 2}`}>{y2?.tempC ? `${y2.tempC} °C` : '–'}</output>
+            <button onClick={() => setExtraYeasts(extraYeasts.filter((_, j) => j !== i))} aria-label={`Supprimer la levure ${i + 2}`} title="Supprimer cette levure">×</button>
+          </div>
+        );
+      })}
+      <div className="yadd">
+        <button className="add" onClick={() => setExtraYeasts([...extraYeasts, ''])}>+ Levure</button>
+        {extraYeasts.length > 0 && <span className="hint">Plusieurs levures : la densité finale utilise l’atténuation la plus élevée.</span>}
+      </div>
       <details className="mash">
         <summary>Empâtage et volumes d’eau</summary>
         <div className="row msrow head" aria-hidden="true"><span>Étape</span><span>°C</span><span>Min</span><span /></div>
@@ -641,8 +658,8 @@ export default function RecipeBuilder({ openRequest, deleteRequest, reorderReque
       <h3>Profil de la levure</h3>
       {yeast ? (
         <>
-          <Radar labels={[...YEAST_FAMILIES]} values={yeastProfile(yeast)} colors={YEAST_COLORS} />
-          <p className="hint">Estimation à partir du type de levure.</p>
+          <Radar labels={[...YEAST_FAMILIES]} values={allYeasts.map(yeastProfile).reduce((a, p) => a.map((v, k) => Math.max(v, p[k])))} colors={YEAST_COLORS} />
+          <p className="hint">Estimation à partir du type de levure{allYeasts.length > 1 ? ' (levures combinées : valeur la plus forte de chaque famille)' : ''}.</p>
         </>
       ) : <p className="hint">Choisissez une levure pour voir son profil (atténuation de 75 % supposée en attendant).</p>}
       </aside>

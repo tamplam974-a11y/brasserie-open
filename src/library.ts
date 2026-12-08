@@ -9,7 +9,7 @@ export interface MashStep { name: string; temp: string; min: string }
 export interface WaterParams { ratio: string; absorb: string; evap: string; boil: string; loss: string; grainTemp: string }
 export interface Notes { before: string; during: string; after: string }
 export interface RecipeState {
-  name: string; brewDate: string; styleId: string; vol: string; eff: string; yeastId: string;
+  name: string; brewDate: string; styleId: string; vol: string; eff: string; yeastId: string; extraYeasts: string[];
   mrows: MaltRow[]; hrows: HopRow[]; mash: MashStep[]; water: WaterParams; notes: Notes;
 }
 export interface Library { current: string; items: { id: string; data: RecipeState }[] }
@@ -54,7 +54,7 @@ export const currentBrewDate = (now = new Date()): string => `${String(now.getMo
 
 export function defaultRecipe(name = 'Ma recette'): RecipeState {
   return {
-    name, brewDate: '', styleId: '21A', vol: '20', eff: '72', yeastId: 'us05',
+    name, brewDate: '', styleId: '21A', vol: '20', eff: '72', yeastId: 'us05', extraYeasts: [],
     mrows: [{ id: 'pale', kg: '5' }, { id: 'cara30', kg: '0,5' }],
     hrows: [
       { id: 'magnum', grams: '15', aa: '13', use: 'boil', min: '60', temp: '100' },
@@ -76,6 +76,17 @@ export function blankRecipe(name = 'Nouvelle recette'): RecipeState {
 }
 
 /** Rend toute donnée (stockage, fichier importé) utilisable : champs manquants ou inconnus remplacés par défaut. */
+/** Toutes les levures d’une recette : la principale, puis les autres (les lignes vides sont ignorées). */
+export const yeastIds = (d: { yeastId: string; extraYeasts: string[] }): string[] => [d.yeastId, ...d.extraYeasts].filter(Boolean);
+
+/** Levure principale et levures supplémentaires d’une recette lue : identifiants inconnus et doublons écartés, jamais de principale vide avec des supplémentaires. */
+function yeastFields(o: Record<string, unknown>, fallback: string): { yeastId: string; extraYeasts: string[] } {
+  const valid = (x: unknown): x is string => typeof x === 'string' && YEASTS.some((y) => y.id === x);
+  const main = o.yeastId === '' || valid(o.yeastId) ? (o.yeastId as string) : fallback;
+  const extras = [...new Set(Array.isArray(o.extraYeasts) ? (o.extraYeasts as unknown[]).filter(valid) : [])].filter((id) => id !== main);
+  return main === '' && extras.length ? { yeastId: extras[0], extraYeasts: extras.slice(1) } : { yeastId: main, extraYeasts: extras };
+}
+
 export function sanitize(raw: unknown, fallbackName = 'Ma recette'): RecipeState {
   const o = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
   const d = defaultRecipe(str(o.name, fallbackName));
@@ -86,7 +97,7 @@ export function sanitize(raw: unknown, fallbackName = 'Ma recette'): RecipeState
     styleId: STYLES.some((s) => s.id === (STYLE_ALIAS[String(o.styleId)] ?? o.styleId)) ? (STYLE_ALIAS[String(o.styleId)] ?? (o.styleId as string)) : d.styleId,
     vol: str(o.vol, d.vol),
     eff: str(o.eff, d.eff),
-    yeastId: o.yeastId === '' || YEASTS.some((y) => y.id === o.yeastId) ? (o.yeastId as string) : d.yeastId,
+    ...yeastFields(o, d.yeastId),
     mrows: Array.isArray(o.mrows)
       ? (o.mrows as MaltRow[]).filter((r) => r?.id === '' || MALTS.some((m) => m.id === r?.id)).map((r) => ({ id: r.id, kg: str(r.kg, '1'), ...(typeof r.ebc === 'string' && r.ebc.trim() ? { ebc: r.ebc } : {}) }))
       : d.mrows,
@@ -140,12 +151,13 @@ export function saveLibrary(lib: Library): void {
 export function compute(d: RecipeState): RecipeResult | null {
   const V = num(d.vol), E = num(d.eff);
   if (!(V > 0 && E > 0)) return null;
-  const yeast = YEASTS.find((y) => y.id === d.yeastId);
+  // plusieurs levures : on retient l’atténuation la plus élevée
+  const atts = yeastIds(d).map((id) => YEASTS.find((y) => y.id === id)?.attenuationPct).filter((a): a is number => typeof a === 'number');
   const { water } = computeWater(d);
   const loss = num(d.water.loss);
   const preBoilRatio = water && Number.isFinite(loss) && water.preBoilL > 0 ? Math.min(1, (V + loss) / water.preBoilL) : 1;
   return calcRecipe({
-    volumeL: V, efficiencyPct: E, yeastAttenuationPct: yeast?.attenuationPct ?? 75,
+    volumeL: V, efficiencyPct: E, yeastAttenuationPct: atts.length ? Math.max(...atts) : 75,
     calibration: { pelletPct: settings.pelletPct, fwhPct: settings.fwhPct, gravityMode: settings.gravityMode, preBoilRatio },
     malts: d.mrows.map((m) => {
       const x = MALTS.find((k) => k.id === m.id);
@@ -181,7 +193,7 @@ export function recipeToHtml(d: RecipeState): string {
   const { water, strikeC } = computeWater(d);
   const preBoil = preBoilGravity(d);
   const style = STYLES.find((s) => s.id === d.styleId);
-  const yeast = YEASTS.find((y) => y.id === d.yeastId);
+  const yeastNames = yeastIds(d).map((id) => YEASTS.find((y) => y.id === id)?.name ?? id).join(' + ');
   const totalKg = d.mrows.reduce((s, m) => s + (num(m.kg) || 0), 0);
   const rows = (cells: string[][]) => cells.map((c) => `<tr>${c.map((x) => `<td>${x}</td>`).join('')}</tr>`).join('');
   const malts = rows(d.mrows.filter((m) => m.id).map((m) => {
@@ -210,7 +222,7 @@ export function recipeToHtml(d: RecipeState): string {
 <title>${esc(d.name)} – Brasserie Open</title>
 <style>body{font:16px/1.5 system-ui,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#23272c}h1{margin:0}h2{margin:22px 0 6px;font-size:1.1rem;border-bottom:1px solid #d0d4d9}table{border-collapse:collapse;width:100%}td{padding:4px 8px;border-bottom:1px solid #e3e5e8}small{color:#646c75}@media print{body{margin:0}}</style></head><body>
 <h1>${esc(d.name)}</h1>
-<small>${d.brewDate ? `Brassage ${esc(d.brewDate)} · ` : ''}Style ${esc(style ? `${style.id} – ${style.name}` : d.styleId)} · ${esc(d.vol)} L · rendement ${esc(d.eff)} % · levure : ${esc(yeast?.name ?? d.yeastId)}</small>
+<small>${d.brewDate ? `Brassage ${esc(d.brewDate)} · ` : ''}Style ${esc(style ? `${style.id} – ${style.name}` : d.styleId)} · ${esc(d.vol)} L · rendement ${esc(d.eff)} % · levure${yeastIds(d).length > 1 ? 's' : ''} : ${esc(yeastNames)}</small>
 ${bilan ? `<h2>Bilan</h2><table>${bilan}</table>` : ''}
 <h2>Malts</h2><table>${malts}</table>
 <h2>Houblons</h2><table>${hops}</table>
@@ -267,7 +279,7 @@ function usedCustoms(d: RecipeState) {
   return {
     malts: MALTS.filter((x) => x.custom && d.mrows.some((r) => r.id === x.id)),
     hops: HOPS.filter((x) => x.custom && d.hrows.some((r) => r.id === x.id)),
-    yeasts: YEASTS.filter((x) => x.custom && x.id === d.yeastId),
+    yeasts: YEASTS.filter((x) => x.custom && yeastIds(d).includes(x.id)),
     style: STYLES.filter((x) => x.custom && x.id === d.styleId),
   };
 }
@@ -303,7 +315,7 @@ function restoreCustoms(o: Record<string, unknown>): Record<string, unknown> {
   }
   const remap = (id: unknown) => (typeof id === 'string' ? map.get(id) ?? id : id);
   const rows = (x: unknown) => (Array.isArray(x) ? (x as { id?: unknown }[]).map((r) => ({ ...r, id: remap(r?.id) })) : x);
-  return { ...o, mrows: rows(o.mrows), hrows: rows(o.hrows), yeastId: remap(o.yeastId) };
+  return { ...o, mrows: rows(o.mrows), hrows: rows(o.hrows), yeastId: remap(o.yeastId), extraYeasts: Array.isArray(o.extraYeasts) ? (o.extraYeasts as unknown[]).map(remap) : o.extraYeasts };
 }
 
 /** Numéro de recette : le nombre placé au début du nom (« 113 Grape ale » donne 113, « #7 IPA » donne 7), sinon null. */
