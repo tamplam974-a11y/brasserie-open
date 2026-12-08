@@ -23,6 +23,30 @@ const num = (s: string) => parseFloat(String(s).replace(',', '.'));
 const str = (v: unknown, d: string) => (typeof v === 'string' ? v : d);
 /** Anciens identifiants de styles (corrigés en v0.13). */
 const STYLE_ALIAS: Record<string, string> = { '27': '17D' };
+
+/**
+ * Migration unique (liste de styles de départ remplacée) : anciens numéros dont le sens a changé ou qui n’existent plus.
+ * Le numéro 24C désignait la Belgian Pale Ale (désormais 24B) ; les IPA spéciales rejoignent 21B ; la Lichtenhainer rejoint la Berliner Weisse.
+ * Un style sans équivalent (Braggot) retombe sur le style par défaut.
+ */
+const STYLE_MIGRATION: Record<string, string> = { '24C': '24B', '27L': '23A', '21B-BE': '21B', '21B-BK': '21B', '21B-RY': '21B' };
+const STYLES_V2_KEY = 'brasserie-open:styles-v2';
+
+/** Applique la migration une seule fois, sur les recettes déjà enregistrées ; renvoie vrai si au moins une recette a changé. */
+function migrateStyleIds(items: { data?: unknown }[]): boolean {
+  try { if (localStorage.getItem(STYLES_V2_KEY)) return false; } catch { return false; }
+  let changed = false;
+  for (const x of items) {
+    const d = x?.data as Record<string, unknown> | undefined;
+    const to = d && typeof d === 'object' ? STYLE_MIGRATION[String(d.styleId)] : undefined;
+    if (to) { d!.styleId = to; changed = true; }
+  }
+  markStylesMigrated();
+  return changed;
+}
+function markStylesMigrated(): void {
+  try { localStorage.setItem(STYLES_V2_KEY, '1'); } catch { /* stockage indisponible */ }
+}
 export const newId = () => Math.random().toString(36).slice(2, 9);
 
 /**
@@ -129,18 +153,26 @@ export function loadLibrary(): Library {
     const raw = localStorage.getItem(LIB_KEY);
     if (raw) {
       const o = JSON.parse(raw) as { current?: string; items?: { id?: string; data?: unknown }[] };
-      const items = (Array.isArray(o.items) ? o.items : []).map((x) => ({ id: str(x?.id, newId()), data: sanitize(x?.data) }));
-      if (items.length) return { current: items.some((x) => x.id === o.current) ? (o.current as string) : items[0].id, items };
+      const rawItems = Array.isArray(o.items) ? o.items : [];
+      const moved = migrateStyleIds(rawItems);
+      const items = rawItems.map((x) => ({ id: str(x?.id, newId()), data: sanitize(x?.data) }));
+      if (items.length) {
+        const lib = { current: items.some((x) => x.id === o.current) ? (o.current as string) : items[0].id, items };
+        if (moved) saveLibrary(lib);
+        return lib;
+      }
     }
     const old = localStorage.getItem(LEGACY_KEY); // recette unique des versions précédentes
     if (old) {
       const id = newId();
+      markStylesMigrated();
       return { current: id, items: [{ id, data: sanitize(JSON.parse(old), 'Ma recette') }] };
     }
   } catch {
     /* stockage illisible : on repart d’une bibliothèque neuve */
   }
   const id = newId();
+  markStylesMigrated(); // nouvelle installation : aucun ancien numéro à convertir
   return { current: id, items: [{ id, data: defaultRecipe() }] };
 }
 

@@ -40,7 +40,7 @@ export default function StylesTab() {
           <button className="add" onClick={() => downloadText(TEMPLATE, 'modele-styles.csv')}>Modèle CSV</button>
           <button className="add" disabled={!STYLES.some((s) => s.custom)} title="Exporte vos styles personnalisés et importés, au même format que l’import" onClick={() => downloadText(stylesToCsv(STYLES.filter((s) => s.custom)), 'mes-styles.csv')}>Exporter CSV</button>
         </div>
-        <p className="hint">Colonnes : id, nom, og_min, og_max, fg_min, fg_max, ibu_min, ibu_max, srm_min, srm_max (ou ebc_min, ebc_max), abv_min, abv_max. Un style importé avec un numéro déjà présent remplace l’existant.</p>
+        <p className="hint">Colonnes : id, nom, og_min, og_max, fg_min, fg_max, ibu_min, ibu_max, srm_min, srm_max (ou ebc_min, ebc_max), abv_min, abv_max. Un style importé avec un numéro déjà présent remplace l’existant. Les styles de départ proviennent du fichier fourni avec l’application.</p>
         {note && <p className="hint"><b>{note}</b></p>}
         <h3>Ajouter un style</h3>
         <div className="stylegrid">

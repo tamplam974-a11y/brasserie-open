@@ -196,3 +196,6 @@ Turbid mash refondu d’après le programme de Cantillon : les volumes sont expr
 
 ## v0.53
 Recette : plusieurs levures (bouton + Levure sous la levure principale ; × pour retirer). Modèle : yeastId (principale) + extraYeasts ; yeastIds(d) les liste. Densité finale : atténuation la plus élevée ; profil de levure : valeur la plus forte de chaque famille ; exportées en BeerXML (plusieurs YEAST), CSV (« A + B »), fiche HTML, fiche de brassage et résumé.
+
+## v0.54
+Styles de départ remplacés par la liste fournie (src/data/styles-depart.csv, 93 styles : 1A à 26D, 28D, 29D, X1 à X5). Migration unique des recettes déjà enregistrées : 24C (ancienne Belgian Pale Ale) devient 24B, les IPA spéciales (21B-BE, 21B-BK, 21B-RY) deviennent 21B, la Lichtenhainer (27L) devient 23A ; le Braggot, sans équivalent, retombe sur le style par défaut. Un test vérifie que le catalogue intégré est identique au fichier CSV.

@@ -32,7 +32,7 @@ describe('anciens styles', () => {
   it('convertit les anciens identifiants', () => {
     expect(sanitize({ styleId: '15A' }).styleId).toBe('15A'); // désormais Irish Red Ale
     expect(sanitize({ styleId: '27' }).styleId).toBe('17D');
-    expect(sanitize({ styleId: '27L' }).styleId).toBe('27L');
+    expect(sanitize({ styleId: '27L' }).styleId).toBe('21A'); // Lichtenhainer : retirée de la liste de départ, retombe sur le style par défaut
   });
 });
 
