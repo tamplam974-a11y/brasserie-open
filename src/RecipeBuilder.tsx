@@ -8,6 +8,7 @@ import BeerMug from './BeerMug';
 import { srmColor } from './beerColor';
 import CompareTabs from './CompareTabs';
 import { loadTabs, saveTabs } from './openTabs';
+import ValueDialog from './ValueDialog';
 import { Picker } from './Picker';
 import { sortItems, type Sort } from './recipeSort';
 import { FAMILIES, FAMILY_COLORS, aromaProfile } from './aroma';
@@ -101,8 +102,14 @@ function Gauge(p: {
 }
 
 /** Petit indicateur (DI, IBU, EBC) coloré selon l’écart au style. */
-function Chip({ label, value, color }: { label: string; value: string; color?: string }) {
-  return <span className="chip"><small>{label}</small><b style={color ? { color } : undefined}>{value}</b></span>;
+function Chip({ label, value, color, onClick, aria }: { label: string; value: string; color?: string; onClick?: () => void; aria?: string }) {
+  const b = <b style={color ? { color } : undefined}>{value}</b>;
+  if (!onClick) return <span className="chip"><small>{label}</small>{b}</span>;
+  return (
+    <span className="chip"><small>{label}</small>
+      <button className="chipbtn" aria-label={aria} title="Cliquer pour ajuster cette valeur" onClick={onClick}>{b}</button>
+    </span>
+  );
 }
 
 /** Liste d’options groupée par marque. */
@@ -417,6 +424,14 @@ export default function RecipeBuilder({ openRequest, deleteRequest, reorderReque
     const f = Math.max(0, Math.round(v)) / b.ibu;
     setH(b.hrows.map((h) => (h.use === 'dryhop' ? h : { ...h, grams: fmtIn((num(h.grams) || 0) * f, 1) })));
   };
+  // Fenêtre d'ajustement de la DI ou de l'IBU par − / + ou saisie : mêmes calculs que le glissement des curseurs du bilan.
+  const [dlg, setDlg] = useState<'og' | 'ibu' | null>(null);
+  const openDlg = (k: 'og' | 'ibu') => { startDrag(); setDlg(k); };
+  const cancelDlg = () => {
+    const b = base.current;
+    if (b) { setM(b.mrows); setH(b.hrows); }
+    setDlg(null);
+  };
   const totalKg = mrows.reduce((s, m) => s + (num(m.kg) || 0), 0);
   return (
     <section className="recipe">
@@ -510,9 +525,9 @@ export default function RecipeBuilder({ openRequest, deleteRequest, reorderReque
       </div>
       <div className="sec"><h3>Malts ({fmt(totalKg, 2)} kg)</h3>
         <div className="chips" aria-label="Indicateurs de la recette">
-          <Chip label="DI" value={r ? fmt(r.og, 3) : '–'} color={r ? hueColor(r.og, style.og) : undefined} />
+          <Chip label="DI" value={r ? fmt(r.og, 3) : '–'} color={r ? hueColor(r.og, style.og) : undefined} aria="Ajuster la densité initiale" onClick={r ? () => openDlg('og') : undefined} />
           <Chip label="DF" value={r ? fmt(r.fg, 3) : '–'} color={r ? hueColor(r.fg, style.fg) : undefined} />
-          <Chip label="IBU" value={r ? fmt(r.ibu, 0) : '–'} color={r ? hueColor(r.ibu, style.ibu) : undefined} />
+          <Chip label="IBU" value={r ? fmt(r.ibu, 0) : '–'} color={r ? hueColor(r.ibu, style.ibu) : undefined} aria="Ajuster l’amertume" onClick={r ? () => openDlg('ibu') : undefined} />
           <Chip label="EBC" value={r ? fmt(r.ebc, 0) : '–'} color={r ? hueColor(r.ebc, [style.srm[0] * 1.97, style.srm[1] * 1.97]) : undefined} />
           <Chip label="ABV" value={r ? `${fmt(r.abv, 1)} %` : '–'} color={r ? hueColor(r.abv, style.abv) : undefined} />
         </div>
@@ -631,6 +646,20 @@ export default function RecipeBuilder({ openRequest, deleteRequest, reorderReque
         </>
       ) : <p className="hint">Choisissez une levure pour voir son profil (atténuation de 75 % supposée en attendant).</p>}
       </aside>
+      {dlg === 'og' && r && (
+        <ValueDialog key="og" title="Densité initiale (DI)" value={r.og} achieved={r.og} decimals={3} step={0.001} min={1.01} max={1.2} range={style.og}
+          hint="Les quantités de tous les malts sont mises à l’échelle pour atteindre cette densité."
+          disabledReason={base.current && base.current.og <= 1 ? 'Ajoutez des malts pour pouvoir ajuster la densité.' : undefined}
+          parse={(t) => { const v = parseFloat(t.replace(',', '.')); const x = v >= 1000 ? v / 1000 : v; return x >= 1.01 && x <= 1.2 ? x : null; }}
+          onChange={dragOg} onValidate={() => setDlg(null)} onCancel={cancelDlg} />
+      )}
+      {dlg === 'ibu' && r && (
+        <ValueDialog key="ibu" title="Amertume (IBU)" value={Math.round(r.ibu)} achieved={r.ibu} decimals={0} step={1} min={0} max={300} range={style.ibu}
+          hint="Les quantités de tous les houblons amérisants sont mises à l’échelle ; le dry hop ne change pas."
+          disabledReason={base.current && base.current.ibu <= 0 ? 'Ajoutez des houblons amérisants (hors dry hop) pour pouvoir ajuster l’amertume.' : undefined}
+          parse={(t) => { const x = parseFloat(t.replace(',', '.')); return x >= 0 && x <= 300 ? x : null; }}
+          onChange={dragIbu} onValidate={() => setDlg(null)} onCancel={cancelDlg} />
+      )}
       {cmp && (
         <CompareTabs activeId={lib.current} onPick={switchTo} onClose={() => setCmp(false)}
           rows={tabs.filter((id) => lib.items.some((x) => x.id === id)).map((id) => ({ id, data: tabData(id), edited: id === lib.current ? dirty : tabDirty(id) }))} />

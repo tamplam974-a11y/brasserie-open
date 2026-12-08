@@ -378,3 +378,12 @@ tr.over td { box-shadow: inset 0 2px 0 var(--accent); }
 .libline .rdate { flex: 0 0 62px; width: 62px; text-align: center; padding-left: 4px; padding-right: 4px; }
 .libline .rdate.bad { border-color: #c2410c; outline-color: #c2410c; }
 .libline:first-child .save, .libline:first-child .add { padding: 5px 9px; font-size: .86rem; }
+
+/* v0.51 : DI et IBU cliquables, fenêtre d'ajustement */
+.chip .chipbtn { background: none; border: none; padding: 0; cursor: pointer; font: inherit; color: inherit; }
+.chip .chipbtn:hover b, .chip .chipbtn:focus-visible b { border-color: var(--fg); }
+.modal.small { max-width: 380px; }
+.vstep { display: flex; gap: 8px; align-items: stretch; margin: 10px 0 6px; }
+.vstep input { flex: 1; min-width: 0; text-align: center; font-size: 1.3rem; font-weight: 600; padding: 6px 8px; }
+.vstep .add { margin: 0; min-width: 52px; font-size: 1.4rem; line-height: 1; padding: 4px 12px; }
+.obtained { color: var(--muted); margin: 2px 0; text-align: center; }

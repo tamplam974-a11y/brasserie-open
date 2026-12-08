@@ -187,3 +187,6 @@ Date de brassage (mois/année, « 11/26 ») : champ à droite du nom de la recet
 
 ## v0.50
 Bilan comparé : le curseur Amertume (IBU) passe en deuxième position, juste après la densité initiale.
+
+## v0.51
+Éditeur de recette : les cases DI et IBU sont cliquables et ouvrent une fenêtre d’ajustement (boutons − et +, Maj pour ×10, flèches du clavier, saisie d’une nouvelle valeur). Mêmes calculs que le glissement des curseurs du bilan : malts ou houblons amérisants mis à l’échelle ; Valider garde, Annuler (ou Échap) rétablit la recette d’avant.
