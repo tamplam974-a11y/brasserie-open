@@ -190,3 +190,6 @@ Bilan comparé : le curseur Amertume (IBU) passe en deuxième position, juste ap
 
 ## v0.51
 Éditeur de recette : les cases DI et IBU sont cliquables et ouvrent une fenêtre d’ajustement (boutons − et +, Maj pour ×10, flèches du clavier, saisie d’une nouvelle valeur). Mêmes calculs que le glissement des curseurs du bilan : malts ou houblons amérisants mis à l’échelle ; Valider garde, Annuler (ou Échap) rétablit la recette d’avant.
+
+## v0.52
+Turbid mash refondu d’après le programme de Cantillon : les volumes sont exprimés par kilo de grain (empâtage épais 0,63 L/kg à 45 °C ; eau bouillante 0,91 L/kg vers 58 °C avec 0,26 L/kg de moût trouble soutiré ; 1,29 L/kg vers 65 °C avec 1,05 L/kg soutirés ; 1,29 L/kg vers 72 °C ; retour du moût trouble vers 75 °C) et l’appli en déduit les litres, y compris les soutirages, pour le grain saisi. Page resserrée en deux colonnes (programme à gauche, résultats à droite). Les saisies de la version précédente (clé turbid) ne sont plus utilisées.

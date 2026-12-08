@@ -1,70 +1,74 @@
 import { describe, expect, it } from 'vitest';
 import { strikeTemperature } from './engine';
-import { GRAIN_HEAT, calcTurbid, type TurbidInput } from './turbid';
+import { CANTILLON_BEER_L, CANTILLON_GRAIN_KG, CANTILLON_STEPS, GRAIN_HEAT, calcTurbid, type TurbidInput } from './turbid';
 
 const base: TurbidInput = {
-  grainKg: 6, grainC: 20, ratio: 0.6, infusionC: 100, vesselL: 0,
-  steps: [{ temp: 45, min: 20, draw: 0 }, { temp: 58, min: 10, draw: 1 }, { temp: 66, min: 30, draw: 3 }, { temp: 72, min: 30, draw: 0 }],
-  holdC: 85, finalC: 76, finalMin: 10, preBoilL: 30, absorbLPerKg: 1, boilH: 3, evapLPerH: 3.5,
+  grainKg: 3.63, grainC: 20, steps: CANTILLON_STEPS, holdC: 85, returnC: 75, returnMin: 20,
+  preBoilL: 30, absorbLPerKg: 1, boilH: 3, evapLPerH: 3.5,
 };
 
-describe('turbid mash', () => {
-  it('calcule l’eau d’empâtage avec la formule habituelle', () => {
-    const r = calcTurbid(base)!;
-    expect(r.strikeL).toBeCloseTo(3.6, 10);
-    expect(r.strikeC).toBeCloseTo(strikeTemperature(45, 20, 0.6), 10);
-    expect(r.strikeC).toBeCloseTo(62.1, 1);
+describe('turbid mash d’après le programme de Cantillon', () => {
+  it('reprend le programme : 0,63 L/kg puis 0,91, 1,29 et 1,29 L/kg, soutirages de 0,26 et 1,05 L/kg', () => {
+    expect(CANTILLON_STEPS.map((s) => s.temp)).toEqual([45, 58, 65, 72]);
+    expect(CANTILLON_STEPS.map((s) => s.min)).toEqual([10, 5, 30, 20]);
+    expect(CANTILLON_STEPS.map((s) => s.waterPerKg)).toEqual([0.63, 0.91, 1.29, 1.29]);
+    expect(CANTILLON_STEPS.map((s) => s.drawPerKg)).toEqual([0, 0.26, 1.05, 0]);
+    expect(CANTILLON_BEER_L).toBe(19);
+    expect(CANTILLON_GRAIN_KG).toBe(3.63);
   });
-  it('ajoute à chaque palier l’eau bouillante qui équilibre la chaleur', () => {
+  it('met les volumes à l’échelle du grain, soutirages compris', () => {
     const r = calcTurbid(base)!;
-    // palier 2 : 6 kg de grain + 3,6 L d’eau à 45 °C, eau à 100 °C pour atteindre 58 °C
-    expect(r.rows[1].infusionL).toBeCloseTo(((GRAIN_HEAT * 6 + 3.6) * 13) / 42, 8);
-    expect(r.rows[1].infusionL).toBeCloseTo(1.876, 2);
-    expect(r.rows[1].waterL).toBeCloseTo(3.6 + r.rows[1].infusionL, 10);
-    // bilan de chaleur : chaleur avant + chaleur de l’eau ajoutée = chaleur après
-    for (let k = 1; k < 4; k++) {
-      const row = r.rows[k], prev = r.rows[k - 1];
-      const waterBefore = prev.waterL - prev.drawL;
-      const m = GRAIN_HEAT * 6 + waterBefore;
-      expect(m * prev.targetC + row.infusionL * 100).toBeCloseTo((m + row.infusionL) * row.targetC, 8);
-    }
-    expect(r.rows[2].thickness).toBeCloseTo(r.rows[2].waterL / 6, 10);
+    expect(r.strikeL).toBeCloseTo(0.63 * 3.63, 10);
+    expect(r.strikeC).toBeCloseTo(strikeTemperature(45, 20, 0.63), 10);
+    expect(r.rows.map((x) => x.waterL)).toEqual([0.63 * 3.63, 0.91 * 3.63, 1.29 * 3.63, 1.29 * 3.63]);
+    expect(r.rows.map((x) => x.drawL)).toEqual([0, 0.26 * 3.63, 1.05 * 3.63, 0]);
+    expect(r.drawnL).toBeCloseTo((0.26 + 1.05) * 3.63, 10);
+    const six = calcTurbid({ ...base, grainKg: 6 })!;
+    expect(six.rows[1].waterL).toBeCloseTo(0.91 * 6, 10);
+    expect(six.rows[2].drawL).toBeCloseTo(1.05 * 6, 10);
+    expect(six.drawnL).toBeCloseTo(1.31 * 6, 10);
   });
-  it('remet le moût trouble : température du mélange, puis eau bouillante si elle est trop basse', () => {
+  it('suit le liquide dans la cuve palier après palier', () => {
     const r = calcTurbid(base)!;
-    expect(r.drawnL).toBeCloseTo(4, 10);
-    expect(r.mixC).toBeGreaterThan(76);
-    expect(r.mixC).toBeLessThan(78);
-    expect(r.extraL).toBe(0);
-    expect(r.afterC).toBeCloseTo(r.mixC, 10);
-    const chaud = calcTurbid({ ...base, finalC: 80 })!;
-    expect(chaud.extraL).toBeGreaterThan(0);
-    expect(chaud.afterC).toBe(80);
-    expect(chaud.mashWaterL).toBeCloseTo(calcTurbid(base)!.mashWaterL + chaud.extraL, 10);
+    const G = 3.63;
+    expect(r.rows[0].mashWaterL).toBeCloseTo(0.63 * G, 10);
+    expect(r.rows[1].mashWaterL).toBeCloseTo((0.63 + 0.91) * G, 10);
+    expect(r.rows[2].mashWaterL).toBeCloseTo((0.63 + 0.91 - 0.26 + 1.29) * G, 10);
+    expect(r.rows[3].mashWaterL).toBeCloseTo((0.63 + 0.91 - 0.26 + 1.29 - 1.05 + 1.29) * G, 10);
+    expect(r.rows[3].thickness).toBeCloseTo(r.rows[3].mashWaterL / G, 10);
+    expect(r.mashWaterL).toBeCloseTo((0.63 + 0.91 + 1.29 + 1.29) * G, 10);
   });
-  it('en déduit les premiers jets, le rinçage et le volume après ébullition', () => {
+  it('estime la température après le retour du moût trouble (environ 75 °C)', () => {
     const r = calcTurbid(base)!;
-    expect(r.firstRunL).toBeCloseTo(r.mashWaterL - 6, 10);
+    const G = 3.63, water = (0.63 + 0.91 - 0.26 + 1.29 - 1.05 + 1.29) * G, drawn = 1.31 * G;
+    const mass = GRAIN_HEAT * G + water;
+    expect(r.mixC).toBeCloseTo((mass * 72 + drawn * 85) / (mass + drawn), 10);
+    expect(r.mixC).toBeGreaterThan(74);
+    expect(r.mixC).toBeLessThan(77);
+    expect(calcTurbid({ ...base, holdC: 100 })!.mixC).toBeGreaterThan(r.mixC);
+  });
+  it('en déduit les premiers jets, le rinçage, la bière et les durées', () => {
+    const r = calcTurbid(base)!;
+    expect(r.firstRunL).toBeCloseTo(r.mashWaterL - 3.63, 10);
     expect(r.spargeL).toBeCloseTo(30 - r.firstRunL, 10);
-    expect(r.postBoilL).toBeCloseTo(30 - 3.5 * 3, 10);
-    expect(r.mashMinutes).toBe(20 + 10 + 30 + 30 + 10);
+    expect(r.postBoilL).toBeCloseTo(19.5, 10);
+    expect(r.beerL).toBeCloseTo(19, 10);
+    expect(calcTurbid({ ...base, grainKg: 7.26 })!.beerL).toBeCloseTo(38, 10);
+    expect(r.mashMinutes).toBe(10 + 5 + 30 + 20 + 20);
     expect(r.warnings).toEqual([]);
   });
-  it('demande plus d’eau bouillante quand la cuve absorbe de la chaleur', () => {
-    const a = calcTurbid(base)!, b = calcTurbid({ ...base, vesselL: 2 })!;
-    expect(b.rows[1].infusionL).toBeGreaterThan(a.rows[1].infusionL);
-  });
   it('signale les situations impossibles', () => {
-    expect(calcTurbid({ ...base, steps: [{ temp: 45, min: 20, draw: 0 }, { temp: 40, min: 10, draw: 0 }] })!.warnings[0]).toContain('plus chaud');
-    expect(calcTurbid({ ...base, infusionC: 60 })!.warnings.join(' ')).toContain('ne permet pas d’atteindre');
-    expect(calcTurbid({ ...base, steps: [{ temp: 45, min: 20, draw: 10 }] })!.warnings[0]).toContain('prélèvement');
+    const s = (temp: number, waterPerKg: number, drawPerKg = 0) => ({ temp, min: 10, waterPerKg, drawPerKg });
+    expect(calcTurbid({ ...base, steps: [s(45, 0.63), s(40, 1)] })!.warnings[0]).toContain('plus chaud');
+    expect(calcTurbid({ ...base, steps: [s(45, 0.63, 2)] })!.warnings[0]).toContain('soutirage');
     expect(calcTurbid({ ...base, preBoilL: 2 })!.warnings.join(' ')).toContain('aucun rinçage');
     expect(calcTurbid({ ...base, grainC: 50 })!.warnings[0]).toContain('plus chaud que le grain');
   });
   it('refuse des données incomplètes', () => {
     expect(calcTurbid({ ...base, grainKg: 0 })).toBeNull();
-    expect(calcTurbid({ ...base, ratio: NaN })).toBeNull();
     expect(calcTurbid({ ...base, steps: [] })).toBeNull();
-    expect(calcTurbid({ ...base, steps: [{ temp: NaN, min: 1, draw: 0 }] })).toBeNull();
+    expect(calcTurbid({ ...base, steps: [{ temp: 45, min: 10, waterPerKg: 0, drawPerKg: 0 }] })).toBeNull();
+    expect(calcTurbid({ ...base, steps: [{ temp: NaN, min: 1, waterPerKg: 1, drawPerKg: 0 }] })).toBeNull();
+    expect(calcTurbid({ ...base, preBoilL: NaN })).toBeNull();
   });
 });

@@ -387,3 +387,23 @@ tr.over td { box-shadow: inset 0 2px 0 var(--accent); }
 .vstep input { flex: 1; min-width: 0; text-align: center; font-size: 1.3rem; font-weight: 600; padding: 6px 8px; }
 .vstep .add { margin: 0; min-width: 52px; font-size: 1.4rem; line-height: 1; padding: 4px 12px; }
 .obtained { color: var(--muted); margin: 2px 0; text-align: center; }
+
+/* v0.52 : turbid mash en deux colonnes, plus compact */
+.turbid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 10px; align-items: start; }
+.turbid .tcol { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.turbid section { margin: 0; padding: 8px 12px 10px; }
+.turbid h2 { margin: 0 0 4px; font-size: 1.1rem; }
+.turbid h3 { margin: 8px 0 4px; font-size: .92rem; }
+.turbid .hint { margin: 3px 0; font-size: .8rem; }
+.turbid .field { margin: 0; }
+.turbid .field span { font-size: .74rem; }
+.turbid input { padding: 4px 6px; }
+.turbid .tgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 6px; }
+.turbid .tgrid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.turbid .row.tstep { grid-template-columns: 62px repeat(4, minmax(0, 1fr)) 20px; gap: 4px; margin-bottom: 3px; font-size: .82rem; }
+.turbid .row.tstep.head { font-size: .68rem; }
+.turbid .csvbar { margin-top: 4px; }
+.turbid .rgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; margin-top: 6px; }
+.turbid .result { padding: 2px 0; font-size: .84rem; gap: 6px; }
+.turbid .tbl th, .turbid .tbl td { padding: 3px 6px; font-size: .8rem; }
+@media (max-width: 900px) { .turbid { grid-template-columns: minmax(0, 1fr); } }
