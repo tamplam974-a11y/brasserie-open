@@ -81,8 +81,8 @@ describe('EBC modifiable par malt', () => {
     const base = compute2(d)!.ebc;
     d.mrows[0] = { ...d.mrows[0], ebc: ' ' };
     expect(compute2(d)!.ebc).toBeCloseTo(base, 10);
-    expect(sanitize({ mrows: [{ id: 'pale', kg: '5', ebc: ' ' }] }).mrows[0]).toEqual({ id: 'pale', kg: '5' });
-    expect(sanitize({ mrows: [{ id: 'pale', kg: '5', ebc: '30' }] }).mrows[0]).toEqual({ id: 'pale', kg: '5', ebc: '30' });
+    expect(sanitize({ mrows: [{ id: 'best-malz-best-pale-ale', kg: '5', ebc: ' ' }] }).mrows[0]).toEqual({ id: 'best-malz-best-pale-ale', kg: '5' });
+    expect(sanitize({ mrows: [{ id: 'best-malz-best-pale-ale', kg: '5', ebc: '30' }] }).mrows[0]).toEqual({ id: 'best-malz-best-pale-ale', kg: '5', ebc: '30' });
   });
 });
 

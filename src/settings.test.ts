@@ -45,7 +45,7 @@ describe('réglages de calcul', () => {
   });
   it('approchent les trois logiciels comparés sur la recette de référence (ordre de grandeur)', () => {
     const d = { ...defaultRecipe('Claude'),
-      mrows: [{ id: 'pale', kg: '4,13' }, { id: 'munich', kg: '0,79' }, { id: 'oats', kg: '0,63' }, { id: 'cara30', kg: '0,41' }],
+      mrows: [{ id: 'best-malz-best-pale-ale', kg: '4,13' }, { id: 'best-malz-best-munich', kg: '0,79' }, { id: 'best-malz-best-oat-malt', kg: '0,63' }, { id: 'best-malz-best-caramel-hell', kg: '0,41' }],
       hrows: [
         { id: 'magnum', grams: '30', aa: '13', use: 'fwh' as const, min: '60', temp: '100' },
         { id: 'mosaic', grams: '25', aa: '11,8', use: 'boil' as const, min: '10', temp: '100' },

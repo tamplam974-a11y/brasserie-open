@@ -6,29 +6,29 @@ describe('modifications du catalogue mémorisées dans le navigateur', () => {
     localStorage.clear();
     vi.resetModules();
     const a = await import('./data/ingredients');
-    a.updateMalt('pils', { name: 'Pilsner du brasseur', extractPct: 79 });
+    a.updateMalt('best-malz-best-pilsen', { name: 'Pilsner du brasseur', extractPct: 79 });
     a.updateHop('citra', { aa: 13 });
     const saved = JSON.parse(localStorage.getItem('brasserie-open:ingredients')!);
-    expect(saved.overrides.malts.pils).toEqual({ name: 'Pilsner du brasseur', extractPct: 79 });
+    expect(saved.overrides.malts['best-malz-best-pilsen']).toEqual({ name: 'Pilsner du brasseur', extractPct: 79 });
 
     vi.resetModules();
     const b = await import('./data/ingredients');
-    expect(b.MALTS.find((m) => m.id === 'pils')).toMatchObject({ name: 'Pilsner du brasseur', extractPct: 79 });
+    expect(b.MALTS.find((m) => m.id === 'best-malz-best-pilsen')).toMatchObject({ name: 'Pilsner du brasseur', extractPct: 79 });
     expect(b.HOPS.find((h) => h.id === 'citra')!.aa).toBe(13);
-    expect(b.isModified('malts', 'pils')).toBe(true);
-    b.resetIngredient('malts', 'pils');
+    expect(b.isModified('malts', 'best-malz-best-pilsen')).toBe(true);
+    b.resetIngredient('malts', 'best-malz-best-pilsen');
 
     vi.resetModules();
     const c = await import('./data/ingredients');
-    expect(c.MALTS.find((m) => m.id === 'pils')!.name).toBe('Pilsner');
-    expect(c.isModified('malts', 'pils')).toBe(false);
+    expect(c.MALTS.find((m) => m.id === 'best-malz-best-pilsen')!.name).toBe('BEST Pilsen');
+    expect(c.isModified('malts', 'best-malz-best-pilsen')).toBe(false);
     expect(c.isModified('hops', 'citra')).toBe(true);
   });
   it('ignore des modifications corrompues', async () => {
-    localStorage.setItem('brasserie-open:ingredients', JSON.stringify({ overrides: { malts: { pils: { ebc: 'x', nom: 5, extractPct: 80 }, absent: { ebc: 1 } }, hops: 'oups' } }));
+    localStorage.setItem('brasserie-open:ingredients', JSON.stringify({ overrides: { malts: { 'best-malz-best-pilsen': { ebc: 'x', nom: 5, extractPct: 80 }, absent: { ebc: 1 } }, hops: 'oups' } }));
     vi.resetModules();
     const d = await import('./data/ingredients');
-    expect(d.MALTS.find((m) => m.id === 'pils')).toMatchObject({ ebc: 3.5, extractPct: 80 });
+    expect(d.MALTS.find((m) => m.id === 'best-malz-best-pilsen')).toMatchObject({ ebc: 4, extractPct: 80 }); // la valeur valide s'applique, la valeur corrompue est ignorée
     expect(d.isModified('malts', 'absent')).toBe(false);
   });
 });

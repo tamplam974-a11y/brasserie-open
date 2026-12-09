@@ -67,7 +67,7 @@ describe('stock', () => {
   });
   it('lit les besoins d’une recette en kilos et en grammes', () => {
     const n = needsFromRecipe(defaultRecipe());
-    expect(n.malts[0]).toMatchObject({ ingredientId: 'pale', amount: 5 });
+    expect(n.malts[0]).toMatchObject({ ingredientId: 'best-malz-best-pale-ale', amount: 5 });
     expect(n.hops.map((h) => h.amount)).toEqual([15, 50]);
   });
   it('retrouve par son nom une ligne saisie à la main', () => {
@@ -80,6 +80,6 @@ describe('stock', () => {
     expect(autre.missing).toHaveLength(1);
   });
   it('donne un nom aux besoins d’une recette', () => {
-    expect(needsFromRecipe(defaultRecipe()).malts[0].name).toBe('Pale Ale');
+    expect(needsFromRecipe(defaultRecipe()).malts[0].name).toBe('BEST Pale Ale');
   });
 });

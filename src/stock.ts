@@ -1,5 +1,5 @@
 /** Stock de malts (en kg) et de houblons (en g) : une ligne par achat, avec la quantité en stock et l’historique des retraits. */
-import { HOPS, MALTS } from './data/ingredients';
+import { HOPS, MALTS, maltId } from './data/ingredients';
 import type { RecipeState } from './library';
 
 export interface Withdrawal { date: string; amount: number }
@@ -41,7 +41,7 @@ export function cleanLots(x: unknown): Lot[] {
 export function loadStock(): Stock {
   try {
     const o = JSON.parse(localStorage.getItem(STOCK_KEY) ?? '{}') as Record<string, unknown>;
-    return { malts: cleanLots(o.malts), hops: cleanLots(o.hops) };
+    return { malts: cleanLots(o.malts).map((l) => ({ ...l, ingredientId: maltId(l.ingredientId) })), hops: cleanLots(o.hops) };
   } catch {
     return { malts: [], hops: [] };
   }

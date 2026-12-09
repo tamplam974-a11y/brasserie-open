@@ -1,15 +1,17 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { HOPS, MALTS, YEASTS, addMalt, removeCustom } from './ingredients';
+import { parseMalts } from '../csv';
+import { HOPS, MALTS, YEASTS, addMalt, maltId, removeCustom } from './ingredients';
 
 describe('catalogues', () => {
   it('ont des identifiants et des noms uniques', () => {
     for (const list of [MALTS, HOPS, YEASTS]) {
       expect(new Set(list.map((x) => x.id)).size).toBe(list.length);
-      expect(new Set(list.map((x) => x.name.toLowerCase())).size).toBe(list.length);
+      if (list !== MALTS) expect(new Set(list.map((x) => x.name.toLowerCase())).size).toBe(list.length);
     }
   });
   it('ont des valeurs plausibles', () => {
-    for (const m of MALTS) { expect(m.ebc).toBeGreaterThan(0); expect(m.extractPct).toBeGreaterThanOrEqual(55); expect(m.extractPct).toBeLessThanOrEqual(100); }
+    for (const m of MALTS) { expect(m.ebc).toBeGreaterThan(0); expect(m.extractPct).toBeGreaterThanOrEqual(20); expect(m.extractPct).toBeLessThanOrEqual(100); }
     for (const y of YEASTS) { expect(y.attenuationPct).toBeGreaterThanOrEqual(60); expect(y.attenuationPct).toBeLessThanOrEqual(100); }
   });
   it('contiennent les fabricants demandés', () => {
@@ -27,4 +29,30 @@ describe('catalogues', () => {
     removeCustom(MALTS, MALTS[0].id);
     expect(MALTS).toHaveLength(n);
   });
+  it('les malts de départ sont exactement ceux du fichier malts-depart.csv fourni (250 malts, 4 marques)', () => {
+    const { rows, errors } = parseMalts(readFileSync(new URL('./malts-depart.csv', import.meta.url), 'utf8'));
+    expect(errors).toEqual([]);
+    expect(rows).toHaveLength(250);
+    const builtin = MALTS.filter((m) => !m.custom);
+    expect(builtin).toHaveLength(250);
+    const key = (x: { brand?: string; name: string }) => `${x.brand}|${x.name}`;
+    const byKey = new Map(builtin.map((m) => [key(m), m]));
+    for (const r of rows) {
+      const m = byKey.get(key(r))!;
+      expect(m, key(r)).toBeDefined();
+      expect(Math.abs(m.ebc - r.ebc)).toBeLessThanOrEqual(0.05);
+      expect(Math.abs(m.extractPct - r.extractPct)).toBeLessThanOrEqual(0.1);
+    }
+    expect(new Set(builtin.map((m) => m.brand))).toEqual(new Set(['Best Malz', 'Castle Malting', 'Dingemans', 'Personnalisés']));
+    expect(MALTS.some((m) => m.name === 'Banane carrée' && m.extractPct < 30)).toBe(true);
+  });
+  it('les anciens identifiants de malts renvoient au malt qui les remplace', () => {
+    for (const [ancien, nouveau] of [['pils', 'best-malz-best-pilsen'], ['pale', 'best-malz-best-pale-ale'], ['cara30', 'best-malz-best-caramel-hell'], ['oats', 'best-malz-best-oat-malt'], ['best-malz-pilsen', 'best-malz-best-pilsen'], ['dingemans-pale-ale', 'dingemans-dingemans-pale-ale-9']]) {
+      expect(maltId(ancien), ancien).toBe(nouveau);
+      expect(MALTS.some((m) => m.id === nouveau), nouveau).toBe(true);
+    }
+    expect(maltId('best-malz-best-pale-ale')).toBe('best-malz-best-pale-ale');
+    expect(maltId('inconnu')).toBe('inconnu');
+  });
 });
+

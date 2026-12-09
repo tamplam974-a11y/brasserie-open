@@ -11,13 +11,13 @@ describe('modification des ingrédients enregistrés', () => {
     removeCustom(MALTS, id);
   });
   it('modifie un malt du catalogue de départ sans changer son identifiant, puis le rétablit', () => {
-    const before = { ...MALTS.find((x) => x.id === 'pils')! };
-    updateMalt('pils', { name: 'Pilsner maison', ebc: 4, extractPct: 78.1 });
-    expect(MALTS.find((x) => x.id === 'pils')).toMatchObject({ name: 'Pilsner maison', ebc: 4, extractPct: 78.1 });
-    expect(isModified('malts', 'pils')).toBe(true);
-    resetIngredient('malts', 'pils');
-    expect(MALTS.find((x) => x.id === 'pils')).toMatchObject({ name: before.name, ebc: before.ebc, extractPct: before.extractPct });
-    expect(isModified('malts', 'pils')).toBe(false);
+    const before = { ...MALTS.find((x) => x.id === 'best-malz-best-pilsen')! };
+    updateMalt('best-malz-best-pilsen', { name: 'Pilsner maison', ebc: 4, extractPct: 78.1 });
+    expect(MALTS.find((x) => x.id === 'best-malz-best-pilsen')).toMatchObject({ name: 'Pilsner maison', ebc: 4, extractPct: 78.1 });
+    expect(isModified('malts', 'best-malz-best-pilsen')).toBe(true);
+    resetIngredient('malts', 'best-malz-best-pilsen');
+    expect(MALTS.find((x) => x.id === 'best-malz-best-pilsen')).toMatchObject({ name: before.name, ebc: before.ebc, extractPct: before.extractPct });
+    expect(isModified('malts', 'best-malz-best-pilsen')).toBe(false);
   });
   it('modifie un houblon, personnalisé ou du catalogue', () => {
     const id = addHop({ name: 'Mon houblon', aa: 8, aroma: 'agrumes' });

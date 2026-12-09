@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { defaultRecipe } from './library';
 import { loadSort, sortItems } from './recipeSort';
 
-const item = (name: string, kg = '5') => ({ data: { ...defaultRecipe(name), mrows: [{ id: 'pale', kg }] } });
+const item = (name: string, kg = '5') => ({ data: { ...defaultRecipe(name), mrows: [{ id: 'best-malz-best-pale-ale', kg }] } });
 const names = (xs: { data: { name: string } }[]) => xs.map((x) => x.data.name);
 
 describe('tri des recettes', () => {

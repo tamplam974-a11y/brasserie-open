@@ -54,14 +54,14 @@ describe('nom des lots du stock', () => {
     expect(name().value).toBe('Château Pale Ale (sac de 25 kg)');
     expect(JSON.parse(localStorage.getItem('brasserie-open:stock')!).malts[0].name).toBe('Château Pale Ale (sac de 25 kg)');
     await focus(name());
-    await act(async () => { type(name(), 'pilsner'); });
+    await act(async () => { type(name(), 'best pilsen'); });
     await act(async () => { host.querySelector('.pick-list li[role="option"]')!.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true })); });
-    expect(name().value).toBe('Pilsner');
-    expect(JSON.parse(localStorage.getItem('brasserie-open:stock')!).malts[0]).toMatchObject({ ingredientId: 'pils', name: 'Pilsner' });
+    expect(name().value).toBe('BEST Pilsen');
+    expect(JSON.parse(localStorage.getItem('brasserie-open:stock')!).malts[0]).toMatchObject({ ingredientId: 'best-malz-best-pilsen', name: 'BEST Pilsen' });
     await focus(name());
     await act(async () => { type(name(), 'texte abandonné'); });
     await act(async () => { name().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); });
-    expect(name().value).toBe('Pilsner');
+    expect(name().value).toBe('BEST Pilsen');
     await act(async () => { root.unmount(); });
   });
 });

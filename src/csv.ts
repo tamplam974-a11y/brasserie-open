@@ -100,7 +100,7 @@ export function parseMalts(text: string): Parsed<{ name: string; brand: string; 
     const ebc = toNum(rec.ebc), extractPct = maltExtract(rec.extract, rec.pot);
     if (!rec.name) out.errors.push(`ligne ${line} : nom manquant`);
     else if (!(ebc >= 0)) out.errors.push(`ligne ${line} : couleur EBC invalide (${rec.name})`);
-    else if (!(extractPct >= 50 && extractPct <= 100)) out.errors.push(`ligne ${line} : extrait ou potentiel invalide (${rec.name})`);
+    else if (!(extractPct >= 20 && extractPct <= 100)) out.errors.push(`ligne ${line} : extrait ou potentiel invalide (${rec.name})`);
     else out.rows.push({ name: rec.name, brand: rec.brand || 'Importé', ebc, extractPct });
   }
   return out;

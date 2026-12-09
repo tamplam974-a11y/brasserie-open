@@ -84,7 +84,7 @@ describe('potentiel des malts en CSV', () => {
     expect(parseMalts('Pilsen;Moi;3,5;81').rows[0].extractPct).toBe(81);
   });
   it('signale un potentiel impossible et exporte la colonne potentiel', () => {
-    expect(parseMalts('nom;marque;ebc;potentiel\nA;M;5;1,010').errors[0]).toContain('potentiel invalide');
+    expect(parseMalts('nom;marque;ebc;potentiel\nA;M;5;1,005').errors[0]).toContain('potentiel invalide');
     expect(maltsToCsv([{ name: 'A', brand: 'M', ebc: 5, extractPct: 80 }]).split('\n')[0]).toBe('nom;marque;ebc;potentiel');
   });
 });

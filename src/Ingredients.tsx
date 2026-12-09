@@ -33,7 +33,7 @@ type Values = Record<string, string>;
 const maltValues = (v: Values) => {
   const ebc = num(v.ebc ?? ''), pot = parsePotential(v.pot ?? '');
   const extractPct = pot === null ? NaN : extractFromPotential(pot);
-  return v.name?.trim() && ebc >= 0 && extractPct >= 50 && extractPct <= 100 ? { name: v.name.trim(), ebc, extractPct } : null;
+  return v.name?.trim() && ebc >= 0 && extractPct >= 20 && extractPct <= 100 ? { name: v.name.trim(), ebc, extractPct } : null;
 };
 const hopValues = (v: Values) => {
   const aa = num(v.aa ?? '');

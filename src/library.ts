@@ -1,4 +1,4 @@
-import { HOPS, MALTS, YEASTS, restoreHop, restoreMalt, restoreYeast } from './data/ingredients';
+import { HOPS, MALTS, YEASTS, maltId, restoreHop, restoreMalt, restoreYeast } from './data/ingredients';
 import { STYLES, upsertStyles } from './data/styles';
 import { calcRecipe, mashWater, strikeTemperature, type RecipeResult } from './engine';
 import { settings } from './settings';
@@ -79,7 +79,7 @@ export const currentBrewDate = (now = new Date()): string => `${String(now.getMo
 export function defaultRecipe(name = 'Ma recette'): RecipeState {
   return {
     name, brewDate: '', styleId: '21A', vol: '20', eff: '72', yeastId: 'us05', extraYeasts: [],
-    mrows: [{ id: 'pale', kg: '5' }, { id: 'cara30', kg: '0,5' }],
+    mrows: [{ id: 'best-malz-best-pale-ale', kg: '5' }, { id: 'best-malz-best-caramel-hell', kg: '0,5' }],
     hrows: [
       { id: 'magnum', grams: '15', aa: '13', use: 'boil', min: '60', temp: '100' },
       { id: 'citra', grams: '50', aa: '12,5', use: 'dryhop', min: '0', temp: '80' },
@@ -123,7 +123,7 @@ export function sanitize(raw: unknown, fallbackName = 'Ma recette'): RecipeState
     eff: str(o.eff, d.eff),
     ...yeastFields(o, d.yeastId),
     mrows: Array.isArray(o.mrows)
-      ? (o.mrows as MaltRow[]).filter((r) => r?.id === '' || MALTS.some((m) => m.id === r?.id)).map((r) => ({ id: r.id, kg: str(r.kg, '1'), ...(typeof r.ebc === 'string' && r.ebc.trim() ? { ebc: r.ebc } : {}) }))
+      ? (o.mrows as MaltRow[]).map((r) => (r && typeof r.id === 'string' ? { ...r, id: maltId(r.id) } : r)).filter((r) => r?.id === '' || MALTS.some((m) => m.id === r?.id)).map((r) => ({ id: r.id, kg: str(r.kg, '1'), ...(typeof r.ebc === 'string' && r.ebc.trim() ? { ebc: r.ebc } : {}) }))
       : d.mrows,
     hrows: Array.isArray(o.hrows)
       ? (o.hrows as HopRow[]).filter((r) => r?.id === '' || HOPS.some((h) => h.id === r?.id)).map((r) => ({

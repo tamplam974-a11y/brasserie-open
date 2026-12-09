@@ -21,7 +21,7 @@ function recipeXml(d: RecipeState): string {
   const ferm = d.mrows.map((m) => {
     const k = MALTS.find((x) => x.id === m.id);
     if (!k) return '';
-    const type = k.extractPct >= 100 ? 'Sugar' : k.id === 'oats' ? 'Adjunct' : 'Grain';
+    const type = k.extractPct >= 100 ? 'Sugar' : /flaked|flocons/i.test(k.name) ? 'Adjunct' : 'Grain';
     return `<FERMENTABLE>${t('NAME', k.name)}${t('VERSION', 1)}${t('TYPE', type)}${t('AMOUNT', fix(num(m.kg) || 0))}${t('YIELD', fix(k.extractPct, 1))}${t('COLOR', fix(toLovibond(Number.isFinite(num(m.ebc ?? '')) && num(m.ebc ?? '') >= 0 ? num(m.ebc ?? '') : k.ebc), 1))}</FERMENTABLE>`;
   }).join('');
   const hops = d.hrows.map((h) => {

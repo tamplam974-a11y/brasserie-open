@@ -10,7 +10,7 @@ describe('CSV de toutes les recettes', () => {
   const a = defaultRecipe('Recette A');
   a.hrows.push({ id: 'mosaic', grams: '30', aa: '11,5', use: 'hopstand', min: '20', temp: '75' }, { id: 'citra', grams: '20', aa: '12', use: 'fwh', min: '60', temp: '100' });
   a.mash = [{ name: 'Palier unique', temp: '67', min: '60' }];
-  const b = { ...defaultRecipe('Recette B ; « spéciale » "test"'), styleId: '5B', vol: '30', eff: '75', yeastId: 'k97', mrows: [{ id: 'pils', kg: '6', ebc: '10' }], hrows: [] };
+  const b = { ...defaultRecipe('Recette B ; « spéciale » "test"'), styleId: '5B', vol: '30', eff: '75', yeastId: 'k97', mrows: [{ id: 'best-malz-best-pilsen', kg: '6', ebc: '10' }], hrows: [] };
 
   it('relit toutes les recettes exportées', () => {
     const back = parseRecipesCsv(recipesToCsv([a, b]))!;
@@ -21,7 +21,7 @@ describe('CSV de toutes les recettes', () => {
     expect(back[0].mash).toEqual(a.mash);
     expect(back[1].name).toBe(b.name);
     expect([back[1].styleId, back[1].vol, back[1].eff, back[1].yeastId]).toEqual(['5B', '30', '75', 'k97']);
-    expect(back[1].mrows).toEqual([{ id: 'pils', kg: '6', ebc: '10' }]);
+    expect(back[1].mrows).toEqual([{ id: 'best-malz-best-pilsen', kg: '6', ebc: '10' }]);
     expect(back[1].hrows).toEqual([]);
   });
   it('garde une recette vide sur une ligne', () => {

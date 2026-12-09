@@ -1,23 +1,10 @@
+import { MALTS_DEPART } from './malts';
+import { LEGACY_MALT_IDS } from './malts-legacy';
+
 /** Valeurs typiques génériques, à ajuster selon la fiche technique de votre fournisseur. */
 export interface Malt { id: string; name: string; extractPct: number; ebc: number; brand?: string; custom?: boolean }
 export interface Hop { id: string; name: string; aa: number; aroma: string; brand?: string; custom?: boolean }
 export interface Yeast { id: string; name: string; attenuationPct: number; tempC: string; brand?: string; custom?: boolean; lager?: boolean }
-
-const GEN_MALTS: Malt[] = [
-  { id: 'pils', name: 'Pilsner', extractPct: 80, ebc: 3.5 },
-  { id: 'pale', name: 'Pale Ale', extractPct: 79, ebc: 6 },
-  { id: 'mo', name: 'Maris Otter', extractPct: 80, ebc: 5.5 },
-  { id: 'vienna', name: 'Vienna', extractPct: 79, ebc: 8 },
-  { id: 'munich', name: 'Munich', extractPct: 78, ebc: 20 },
-  { id: 'wheat', name: 'Froment malté', extractPct: 82, ebc: 4 },
-  { id: 'carapils', name: 'Carapils / dextrine', extractPct: 74, ebc: 4 },
-  { id: 'cara30', name: 'Caramel 30 EBC', extractPct: 75, ebc: 30 },
-  { id: 'cara120', name: 'Caramel 120 EBC', extractPct: 74, ebc: 120 },
-  { id: 'choc', name: 'Chocolat', extractPct: 65, ebc: 800 },
-  { id: 'roast', name: 'Orge torréfiée', extractPct: 60, ebc: 1000 },
-  { id: 'oats', name: 'Flocons d’avoine', extractPct: 70, ebc: 3 },
-  { id: 'sugar', name: 'Sucre candi blond', extractPct: 100, ebc: 2 },
-];
 
 const GEN_HOPS: Hop[] = [
   { id: 'magnum', name: 'Magnum', aa: 13, aroma: 'amertume neutre' },
@@ -51,8 +38,6 @@ const GEN_YEASTS: Yeast[] = [
 
 const GEN = 'Génériques';
 const slug = (t: string) => t.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const maltsOf = (brand: string, rows: [string, number, number][]): Malt[] =>
-  rows.map(([n, ebc, extractPct]) => ({ id: slug(`${brand} ${n}`), name: `${brand} ${n}`, brand, ebc, extractPct }));
 const yeastsOf = (brand: string, rows: [string, number, string, boolean?][]): Yeast[] =>
   rows.map(([n, attenuationPct, tempC, lager]) => ({ id: slug(`${brand} ${n}`), name: `${brand} ${n}`, brand, attenuationPct, tempC, lager: !!lager }));
 
@@ -60,11 +45,7 @@ const yeastsOf = (brand: string, rows: [string, number, string, boolean?][]): Ye
  * Catalogues de départ : valeurs INDICATIVES (couleur EBC, extrait %, atténuation %),
  * à vérifier sur la fiche technique du fabricant. Les ingrédients personnalisés se règlent dans l’onglet Ingrédients.
  */
-export const MALTS: Malt[] = [
-  ...GEN_MALTS.map((x) => ({ ...x, brand: GEN })),
-  ...maltsOf('Best Malz', [['Pilsen', 3.5, 81], ['Pale Ale', 6, 80], ['Heidelberg', 4.5, 81], ['Vienna', 8, 80], ['Munich Light', 15, 79], ['Munich Dark', 25, 78], ['Wheat Malt', 4, 82], ['Caramel Pils', 7, 76], ['Caramel Munich I', 90, 75], ['Caramel Munich II', 130, 74], ['Chocolate', 900, 66], ['Black Malt', 1200, 62]]),
-  ...maltsOf('Dingemans', [['Pilsen', 3.5, 81], ['Pale Ale', 7, 80], ['Munich', 17, 79], ['Wheat Malt', 4, 82], ['Aromatic', 45, 77], ['Biscuit', 50, 76], ['Special B', 240, 70], ['Debittered Black', 1000, 62]]),
-];
+export const MALTS: Malt[] = MALTS_DEPART.map((x) => ({ ...x }));
 const hopsOf = (brand: string, rows: [string, number, string][]): Hop[] =>
   rows.map(([name, aa, aroma]) => ({ id: slug(`${brand} ${name}`), name, brand, aa, aroma }));
 
@@ -103,6 +84,18 @@ const CUSTOM_KEY = 'brasserie-open:ingredients';
 const CUSTOM = 'Personnalisés';
 const cid = () => `c-${Math.random().toString(36).slice(2, 8)}`;
 const norm = (t: string) => t.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
+
+// Catalogue de malts remplacé : au premier chargement, les anciens réglages de marques remplacées sont ignorés
+// et les malts personnalisés identiques à un malt de départ sont fusionnés avec lui.
+const MALTS_V2 = 'brasserie-open:malts-v2';
+const MALT_IDS = 'brasserie-open:malts-v2-ids';
+const maltsPending = (() => { try { return localStorage.getItem(MALTS_V2) === null; } catch { return false; } })();
+const dynamicMaltIds: Record<string, string> = (() => {
+  try { const v = JSON.parse(localStorage.getItem(MALT_IDS) ?? '{}') as unknown; return v && typeof v === 'object' ? (v as Record<string, string>) : {}; } catch { return {}; }
+})();
+
+/** Identifiant actuel d’un malt : les anciens identifiants (catalogue de départ remplacé, malts personnalisés fusionnés) renvoient au malt qui les remplace. */
+export const maltId = (id: string): string => dynamicMaltIds[id] ?? LEGACY_MALT_IDS[id] ?? id;
 /** Marques dont le catalogue indicatif a été remplacé par un import. */
 const REPLACED: Record<Kind, Set<string>> = { malts: new Set(), hops: new Set(), yeasts: new Set() };
 /** Valeurs d’origine du catalogue de départ, pour annuler une modification. */
@@ -142,9 +135,11 @@ function loadCustom(): void {
     const brandOf = (x: Record<string, unknown>) => (typeof x.brand === 'string' ? x.brand : CUSTOM);
     const rep = (o.replaced ?? {}) as Record<string, string[]>;
     for (const k of ['malts', 'hops', 'yeasts'] as Kind[]) for (const b of Array.isArray(rep[k]) ? rep[k] : []) REPLACED[k].add(b);
+    if (maltsPending) REPLACED.malts.clear();
     dropBuiltin(MALTS, REPLACED.malts); dropBuiltin(HOPS, REPLACED.hops); dropBuiltin(YEASTS, REPLACED.yeasts);
     const ov = (o.overrides ?? {}) as Record<string, Record<string, unknown>>;
     for (const [k, list] of [['malts', MALTS], ['hops', HOPS], ['yeasts', YEASTS]] as [Kind, { id: string; custom?: boolean }[]][]) {
+      if (k === 'malts' && maltsPending) continue;
       for (const [id, patch] of Object.entries(ov[k] ?? {})) {
         const item = list.find((x) => x.id === id && !x.custom);
         const clean = cleanPatch(patch);
@@ -160,6 +155,20 @@ for (const [k, list] of [['malts', MALTS], ['hops', HOPS], ['yeasts', YEASTS]] a
   for (const x of list) ORIGINALS[k].set(x.id, { ...x });
 }
 loadCustom();
+
+function migrateMalts(): void {
+  if (!maltsPending) return;
+  const builtin = MALTS.filter((m) => !m.custom);
+  for (let i = MALTS.length - 1; i >= 0; i--) {
+    const c = MALTS[i];
+    if (!c.custom) continue;
+    const b = builtin.find((x) => norm(x.name) === norm(c.name) && norm(x.brand ?? '') === norm(c.brand ?? ''));
+    if (b) { dynamicMaltIds[c.id] = b.id; MALTS.splice(i, 1); }
+  }
+  try { localStorage.setItem(MALT_IDS, JSON.stringify(dynamicMaltIds)); localStorage.setItem(MALTS_V2, '1'); } catch { /* stockage indisponible */ }
+  saveCustom();
+}
+migrateMalts();
 
 export function addMalt(m: { name: string; ebc: number; extractPct: number }): string {
   const id = cid();
@@ -195,7 +204,7 @@ function importInto<T extends { id: string; name: string; brand?: string; custom
 ): ImportResult {
   const res: ImportResult = { added: 0, updated: 0, replaced: [] };
   const builtin = new Map<string, string>();
-  for (const x of list) if (!x.custom && x.brand && x.brand !== GEN) builtin.set(norm(x.brand), x.brand);
+  for (const x of list) if (!x.custom && x.brand && x.brand !== GEN && x.brand !== CUSTOM) builtin.set(norm(x.brand), x.brand);
   const canon = new Map(builtin);
   for (const b of REPLACED[kind]) canon.set(norm(b), b);
   const incoming = new Set(rows.map((r) => norm(r.brand)));
