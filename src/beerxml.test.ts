@@ -8,7 +8,7 @@ import { compute, defaultRecipe } from './library';
 describe('BeerXML', () => {
   it('relit une recette exportée', () => {
     const d = defaultRecipe('Ma <IPA> & co');
-    d.hrows.push({ id: 'citra', grams: '30', aa: '12,5', use: 'hopstand', min: '20', temp: '75' });
+    d.hrows.push({ id: 'etats-unis-citra', grams: '30', aa: '12,5', use: 'hopstand', min: '20', temp: '75' });
     d.mash = [{ name: 'Palier unique', temp: '67', min: '60' }];
     const xml = recipeToBeerXml(d);
     expect(xml).toContain('<RECIPES>');
@@ -52,7 +52,7 @@ describe('BeerXML', () => {
 describe('BeerXML et mash hopping', () => {
   it('exporte et relit un houblon d’empâtage', () => {
     const d = defaultRecipe('Mash hop');
-    d.hrows.push({ id: 'saaz', grams: '20', aa: '3,5', use: 'mash', min: '60', temp: '66' });
+    d.hrows.push({ id: 'republique-tcheque-saaz', grams: '20', aa: '3,5', use: 'mash', min: '60', temp: '66' });
     const xml = recipeToBeerXml(d);
     expect(xml).toContain('<USE>Mash</USE>');
     const [back] = parseBeerXml(xml)!;

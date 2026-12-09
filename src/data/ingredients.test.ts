@@ -1,13 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { parseMalts } from '../csv';
-import { HOPS, MALTS, YEASTS, addMalt, maltId, removeCustom } from './ingredients';
+import { parseHops, parseMalts } from '../csv';
+import { HOPS, MALTS, YEASTS, addMalt, hopId, maltId, removeCustom } from './ingredients';
 
 describe('catalogues', () => {
   it('ont des identifiants et des noms uniques', () => {
     for (const list of [MALTS, HOPS, YEASTS]) {
       expect(new Set(list.map((x) => x.id)).size).toBe(list.length);
-      if (list !== MALTS) expect(new Set(list.map((x) => x.name.toLowerCase())).size).toBe(list.length);
+      if (list !== MALTS && list !== HOPS) expect(new Set(list.map((x) => x.name.toLowerCase())).size).toBe(list.length);
     }
   });
   it('ont des valeurs plausibles', () => {
@@ -53,6 +53,31 @@ describe('catalogues', () => {
     }
     expect(maltId('best-malz-best-pale-ale')).toBe('best-malz-best-pale-ale');
     expect(maltId('inconnu')).toBe('inconnu');
+  });
+  it('les houblons de départ sont exactement ceux du fichier hops-depart.csv fourni (264 houblons, 12 marques)', () => {
+    const { rows } = parseHops(readFileSync(new URL('./hops-depart.csv', import.meta.url), 'utf8'));
+    const builtin = HOPS.filter((h) => !h.custom);
+    expect(builtin).toHaveLength(264);
+    expect(rows.length).toBeGreaterThan(250); // les 6 lignes sans alpha-acides ne passent pas l'import, elles figurent pourtant dans le catalogue
+    const key = (x: { brand?: string; name: string }) => `${x.brand}|${x.name}`;
+    const byKey = new Map(builtin.map((h) => [key(h), h]));
+    for (const r of rows) {
+      const h = byKey.get(key(r))!;
+      expect(h, key(r)).toBeDefined();
+      expect(h.aa).toBeCloseTo(r.aa, 6);
+      expect(h.aroma).toBe(r.aroma ?? '');
+    }
+    expect(new Set(builtin.map((h) => h.brand)).size).toBe(12);
+    expect(HOPS.filter((h) => h.brand === 'États-Unis')).toHaveLength(58);
+    expect(HOPS.find((h) => h.id === 'etats-unis-citra')).toMatchObject({ name: 'Citra', brand: 'États-Unis' });
+  });
+  it('les anciens identifiants de houblons renvoient au houblon qui les remplace', () => {
+    for (const [ancien, nouveau] of [['magnum', 'allemagne-magnum'], ['citra', 'etats-unis-citra'], ['cascade', 'etats-unis-cascade'], ['galaxy', 'australie-galaxy'], ['saaz', 'republique-tcheque-saaz'], ['nelson', 'nouvelle-zelande-nelson-sauvin'], ['houblons-ame-ricains-columbus', 'etats-unis-columbus'], ['houblons-ame-ricains-mt-hood', 'etats-unis-mount-hood']]) {
+      expect(hopId(ancien), ancien).toBe(nouveau);
+      expect(HOPS.some((h) => h.id === nouveau), nouveau).toBe(true);
+    }
+    expect(hopId('etats-unis-citra')).toBe('etats-unis-citra');
+    expect(hopId('inconnu')).toBe('inconnu');
   });
 });
 

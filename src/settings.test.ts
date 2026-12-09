@@ -5,7 +5,7 @@ import { DEFAULT_SETTINGS, PRESETS, matchPreset, setSettings, settings } from '.
 afterEach(() => setSettings(DEFAULT_SETTINGS, false));
 
 const withHops = (hrows: RecipeState['hrows']) => ({ ...defaultRecipe('Calibrage'), hrows });
-const magnum = (use: RecipeState['hrows'][number]['use']) => ({ id: 'magnum', grams: '30', aa: '13', use, min: '60', temp: '100' });
+const magnum = (use: RecipeState['hrows'][number]['use']) => ({ id: 'allemagne-magnum', grams: '30', aa: '13', use, min: '60', temp: '100' });
 
 describe('réglages de calcul', () => {
   it('commencent calés sur BeerSmith et se reconnaissent', () => {
@@ -47,9 +47,9 @@ describe('réglages de calcul', () => {
     const d = { ...defaultRecipe('Claude'),
       mrows: [{ id: 'best-malz-best-pale-ale', kg: '4,13' }, { id: 'best-malz-best-munich', kg: '0,79' }, { id: 'best-malz-best-oat-malt', kg: '0,63' }, { id: 'best-malz-best-caramel-hell', kg: '0,41' }],
       hrows: [
-        { id: 'magnum', grams: '30', aa: '13', use: 'fwh' as const, min: '60', temp: '100' },
-        { id: 'mosaic', grams: '25', aa: '11,8', use: 'boil' as const, min: '10', temp: '100' },
-        { id: 'citra', grams: '50', aa: '12,8', use: 'hopstand' as const, min: '20', temp: '78' },
+        { id: 'allemagne-magnum', grams: '30', aa: '13', use: 'fwh' as const, min: '60', temp: '100' },
+        { id: 'etats-unis-mosaic', grams: '25', aa: '11,8', use: 'boil' as const, min: '10', temp: '100' },
+        { id: 'etats-unis-citra', grams: '50', aa: '12,8', use: 'hopstand' as const, min: '20', temp: '78' },
       ] };
     const target: Record<string, number> = { beersmith: 62.6, littlebock: 74, brewfather: 72 };
     for (const p of PRESETS) {

@@ -8,7 +8,7 @@ const hops = (d: ReturnType<typeof defaultRecipe>) => d.hrows.map((h) => ({ id: 
 
 describe('CSV de toutes les recettes', () => {
   const a = defaultRecipe('Recette A');
-  a.hrows.push({ id: 'mosaic', grams: '30', aa: '11,5', use: 'hopstand', min: '20', temp: '75' }, { id: 'citra', grams: '20', aa: '12', use: 'fwh', min: '60', temp: '100' });
+  a.hrows.push({ id: 'etats-unis-mosaic', grams: '30', aa: '11,5', use: 'hopstand', min: '20', temp: '75' }, { id: 'etats-unis-citra', grams: '20', aa: '12', use: 'fwh', min: '60', temp: '100' });
   a.mash = [{ name: 'Palier unique', temp: '67', min: '60' }];
   const b = { ...defaultRecipe('Recette B ; « spéciale » "test"'), styleId: '5B', vol: '30', eff: '75', yeastId: 'k97', mrows: [{ id: 'best-malz-best-pilsen', kg: '6', ebc: '10' }], hrows: [] };
 
@@ -43,9 +43,9 @@ describe('CSV de toutes les recettes', () => {
 describe('CSV et mash hopping', () => {
   it('relit un houblon d’empâtage', () => {
     const d = defaultRecipe('Mash CSV');
-    d.hrows.push({ id: 'saaz', grams: '20', aa: '3,5', use: 'mash', min: '60', temp: '66' });
+    d.hrows.push({ id: 'republique-tcheque-saaz', grams: '20', aa: '3,5', use: 'mash', min: '60', temp: '66' });
     const [back] = parseRecipesCsv(recipesToCsv([d]))!;
-    expect(back.hrows[2]).toMatchObject({ id: 'saaz', use: 'mash', min: '60', grams: '20' });
+    expect(back.hrows[2]).toMatchObject({ id: 'republique-tcheque-saaz', use: 'mash', min: '60', grams: '20' });
   });
 });
 

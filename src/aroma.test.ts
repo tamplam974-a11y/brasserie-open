@@ -55,3 +55,15 @@ describe('houblon à l’empâtage et arôme', () => {
     expect(aromaWeight({ aroma: 'agrumes', grams: 50, use: 'mash', min: 60 })).toBeCloseTo(10, 10);
   });
 });
+
+describe('descripteurs d’arômes du catalogue de houblons', () => {
+  it('reconnaît les termes courants du fichier fourni', () => {
+    for (const [mot, famille] of [['goyave', 'fruits tropicaux'], ['yuzu', 'agrumes'], ['pomelo', 'agrumes'], ['myrtille', 'fruits rouges'], ['Thé vert', 'herbacé'], ['cannabis', 'herbacé'],
+      ['lavande', 'floral'], ['camomille', 'floral'], ['gingembre', 'épicé'], ['mentholé', 'épicé'], ['réglisse', 'épicé'], ['Pamplemousse', 'agrumes'], ['Résineux', 'résine / pin']] as const) {
+      expect(familyOf(mot), mot).toBe(famille);
+    }
+    expect(familyOf('fruité')).toBeNull();
+    expect(hopProfile('Pêche, yuzu, melon, abricot').some((v) => v > 0)).toBe(true);
+  });
+});
+

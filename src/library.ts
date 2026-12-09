@@ -1,4 +1,4 @@
-import { HOPS, MALTS, YEASTS, maltId, restoreHop, restoreMalt, restoreYeast } from './data/ingredients';
+import { HOPS, MALTS, YEASTS, hopId, maltId, restoreHop, restoreMalt, restoreYeast } from './data/ingredients';
 import { STYLES, upsertStyles } from './data/styles';
 import { calcRecipe, mashWater, strikeTemperature, type RecipeResult } from './engine';
 import { settings } from './settings';
@@ -81,8 +81,8 @@ export function defaultRecipe(name = 'Ma recette'): RecipeState {
     name, brewDate: '', styleId: '21A', vol: '20', eff: '72', yeastId: 'us05', extraYeasts: [],
     mrows: [{ id: 'best-malz-best-pale-ale', kg: '5' }, { id: 'best-malz-best-caramel-hell', kg: '0,5' }],
     hrows: [
-      { id: 'magnum', grams: '15', aa: '13', use: 'boil', min: '60', temp: '100' },
-      { id: 'citra', grams: '50', aa: '12,5', use: 'dryhop', min: '0', temp: '80' },
+      { id: 'allemagne-magnum', grams: '15', aa: '13', use: 'boil', min: '60', temp: '100' },
+      { id: 'etats-unis-citra', grams: '50', aa: '12,5', use: 'dryhop', min: '0', temp: '80' },
     ],
     mash: [{ name: 'Saccharification', temp: '66', min: '60' }, { name: 'Mash out', temp: '78', min: '10' }],
     water: { ratio: '3', absorb: '1', evap: '3', boil: '60', loss: '1,5', grainTemp: '20' },
@@ -126,7 +126,7 @@ export function sanitize(raw: unknown, fallbackName = 'Ma recette'): RecipeState
       ? (o.mrows as MaltRow[]).map((r) => (r && typeof r.id === 'string' ? { ...r, id: maltId(r.id) } : r)).filter((r) => r?.id === '' || MALTS.some((m) => m.id === r?.id)).map((r) => ({ id: r.id, kg: str(r.kg, '1'), ...(typeof r.ebc === 'string' && r.ebc.trim() ? { ebc: r.ebc } : {}) }))
       : d.mrows,
     hrows: Array.isArray(o.hrows)
-      ? (o.hrows as HopRow[]).filter((r) => r?.id === '' || HOPS.some((h) => h.id === r?.id)).map((r) => ({
+      ? (o.hrows as HopRow[]).map((r) => (r && typeof r.id === 'string' ? { ...r, id: hopId(r.id) } : r)).filter((r) => r?.id === '' || HOPS.some((h) => h.id === r?.id)).map((r) => ({
           id: r.id, grams: str(r.grams, '0'), aa: str(r.aa, '0'),
           use: USE_DEFAULTS[r.use] ? r.use : 'boil', min: str(r.min, '0'), temp: str(r.temp, '80'),
         }))

@@ -9,14 +9,14 @@ export const FAMILY_COLORS: string[] = ['#e0a010', '#f07a2b', '#e98f6b', '#cf3f5
 
 /** Mots-clés par famille, testés dans cet ordre sur chaque descripteur (début de mot, sans accents). */
 const KEYWORDS: [Family, string[]][] = [
-  ['fruits tropicaux', ['tropica', 'mangue', 'ananas', 'passion', 'coco', 'melon', 'papaye', 'litchi']],
-  ['agrumes', ['agrume', 'pamplemousse', 'citron', 'orange', 'mandarine']],
-  ['fruits rouges', ['baie', 'mure', 'groseille', 'framboise', 'fraise', 'cassis', 'cerise', 'raisin']],
+  ['fruits tropicaux', ['tropica', 'mangue', 'ananas', 'passion', 'coco', 'melon', 'papaye', 'litchi', 'goyave']],
+  ['agrumes', ['agrume', 'pamplemousse', 'citron', 'orange', 'mandarine', 'yuzu', 'pomelo']],
+  ['fruits rouges', ['baie', 'mure', 'groseille', 'framboise', 'fraise', 'cassis', 'cerise', 'raisin', 'myrtille']],
   ['fruits à noyau', ['noyau', 'peche', 'abricot', 'prune', 'pomme', 'poire', 'fruits']],
   ['résine / pin', ['resine', 'pin', 'sapin']],
-  ['herbacé', ['herbe', 'herbac', 'foin']],
-  ['floral', ['fleur', 'floral', 'miel', 'rose']],
-  ['épicé', ['epice', 'epic', 'poivre', 'menthe']],
+  ['herbacé', ['herbe', 'herbac', 'foin', 'the', 'cannabis']],
+  ['floral', ['fleur', 'floral', 'miel', 'rose', 'lavande', 'camomille']],
+  ['épicé', ['epice', 'epic', 'poivre', 'menthe', 'menthol', 'gingembre', 'regliss']],
   ['terre / bois', ['terre', 'bois', 'cedre', 'tabac']],
 ];
 
