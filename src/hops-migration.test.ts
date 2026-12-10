@@ -27,10 +27,10 @@ describe('remplacement du catalogue de houblons : utilisateur existant', () => {
     localStorage.setItem('brasserie-open:stock', JSON.stringify({ malts: [], hops: [{ id: 'l1', ingredientId: 'citra', name: 'Citra', quantity: '100', log: [] }] }));
   };
 
-  it('garde les 264 houblons de départ, fusionne les doublons et garde les houblons personnels', async () => {
+  it('garde les 226 houblons de départ, fusionne les doublons et garde les houblons personnels', async () => {
     prepare();
     const { ing } = await fresh();
-    expect(ing.HOPS.filter((h) => !h.custom)).toHaveLength(264);
+    expect(ing.HOPS.filter((h) => !h.custom)).toHaveLength(226);
     expect(ing.HOPS.filter((h) => h.custom).map((h) => h.name)).toEqual(['Mon houblon']);
     expect(ing.hopId('c-aaa')).toBe('royaume-uni-admiral');
     expect(ing.hopId('c-bbb')).toBe('c-bbb');
@@ -58,10 +58,34 @@ describe('remplacement du catalogue de houblons : utilisateur existant', () => {
 
 describe('remplacement du catalogue de houblons : nouvelle installation', () => {
   beforeEach(() => localStorage.clear());
-  it('propose les 264 houblons et une recette de départ avec Magnum et Citra', async () => {
+  it('propose les 226 houblons et une recette de départ avec Magnum et Citra', async () => {
     const { ing, lib } = await fresh();
-    expect(ing.HOPS).toHaveLength(264);
+    expect(ing.HOPS).toHaveLength(226);
     expect(lib.defaultRecipe().hrows.map((r) => r.id)).toEqual(['allemagne-magnum', 'etats-unis-citra']);
     expect(lib.loadLibrary().items[0].data.hrows).toHaveLength(2);
   });
 });
+
+describe('houblons de la première liste fournie, retirés ensuite', () => {
+  beforeEach(() => localStorage.clear());
+  it('sont recréés comme houblons personnalisés pour qui avait déjà installé la version précédente', async () => {
+    localStorage.setItem('brasserie-open:malts-v2', '1');
+    localStorage.setItem('brasserie-open:hops-v2', '1');
+    localStorage.setItem('brasserie-open:hops-v2-ids', JSON.stringify({ 'c-rec': 'personnalises-recup' }));
+    localStorage.setItem('brasserie-open:bibliotheque', JSON.stringify({ current: 'r1', items: [{ id: 'r1', data: { name: 'Avec Recup',
+      hrows: [{ id: 'c-rec', grams: '20', aa: '11', use: 'boil', min: '60', temp: '100' }] } }] }));
+    const { ing, lib } = await fresh();
+    const h = ing.HOPS.find((x) => x.id === 'personnalises-recup')!;
+    expect(h).toMatchObject({ name: 'Recup', brand: 'Personnalisés', aa: 11, custom: true });
+    expect(lib.loadLibrary().items[0].data.hrows.map((r) => r.id)).toEqual(['personnalises-recup']);
+    const again = await fresh();
+    expect(again.ing.HOPS.filter((x) => x.id === 'personnalises-recup')).toHaveLength(1);
+    expect(again.ing.HOPS.filter((x) => !x.custom)).toHaveLength(226);
+  });
+  it('ne touchent pas une installation qui n’a jamais vu la liste précédente', async () => {
+    const { ing } = await fresh();
+    expect(ing.HOPS.some((x) => x.id === 'personnalises-recup')).toBe(false);
+    expect(ing.HOPS).toHaveLength(226);
+  });
+});
+

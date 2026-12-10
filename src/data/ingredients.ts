@@ -1,6 +1,7 @@
 import { MALTS_DEPART } from './malts';
 import { HOPS_DEPART } from './hops';
 import { LEGACY_HOP_IDS } from './hops-legacy';
+import { HOPS_RETIRES } from './hops-retires';
 import { LEGACY_MALT_IDS } from './malts-legacy';
 
 /** Valeurs typiques génériques, à ajuster selon la fiche technique de votre fournisseur. */
@@ -156,6 +157,18 @@ function migrateHops(): void {
   saveCustom();
 }
 migrateHops();
+
+/** Houblons de la première liste fournie (version 0.56) absents de la liste définitive : recréés comme personnalisés s'ils avaient déjà été fusionnés, pour que les recettes les retrouvent. */
+function restoreRetiredHops(): void {
+  const present = new Set(HOPS.map((h) => h.id));
+  let added = false;
+  for (const id of new Set(Object.values(dynamicHopIds))) {
+    const r = HOPS_RETIRES.find((x) => x.id === id);
+    if (r && !present.has(id)) { HOPS.push({ ...r, custom: true }); present.add(id); added = true; }
+  }
+  if (added) saveCustom();
+}
+restoreRetiredHops();
 
 export function addMalt(m: { name: string; ebc: number; extractPct: number }): string {
   const id = cid();

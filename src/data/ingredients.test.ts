@@ -54,11 +54,11 @@ describe('catalogues', () => {
     expect(maltId('best-malz-best-pale-ale')).toBe('best-malz-best-pale-ale');
     expect(maltId('inconnu')).toBe('inconnu');
   });
-  it('les houblons de départ sont exactement ceux du fichier hops-depart.csv fourni (264 houblons, 12 marques)', () => {
+  it('les houblons de départ sont exactement ceux du fichier hops-depart.csv fourni (226 houblons, 12 marques)', () => {
     const { rows } = parseHops(readFileSync(new URL('./hops-depart.csv', import.meta.url), 'utf8'));
     const builtin = HOPS.filter((h) => !h.custom);
-    expect(builtin).toHaveLength(264);
-    expect(rows.length).toBeGreaterThan(250); // les 6 lignes sans alpha-acides ne passent pas l'import, elles figurent pourtant dans le catalogue
+    expect(builtin).toHaveLength(226);
+    expect(rows).toHaveLength(225); // « Houblon suranné », sans alpha-acides, ne passe pas l'import mais figure dans le catalogue
     const key = (x: { brand?: string; name: string }) => `${x.brand}|${x.name}`;
     const byKey = new Map(builtin.map((h) => [key(h), h]));
     for (const r of rows) {
@@ -69,6 +69,7 @@ describe('catalogues', () => {
     }
     expect(new Set(builtin.map((h) => h.brand)).size).toBe(12);
     expect(HOPS.filter((h) => h.brand === 'États-Unis')).toHaveLength(58);
+    expect(HOPS.filter((h) => h.brand === 'Personnalisés')).toHaveLength(52);
     expect(HOPS.find((h) => h.id === 'etats-unis-citra')).toMatchObject({ name: 'Citra', brand: 'États-Unis' });
   });
   it('les anciens identifiants de houblons renvoient au houblon qui les remplace', () => {

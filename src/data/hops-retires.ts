@@ -1,0 +1,46 @@
+import type { Hop } from './ingredients';
+
+/**
+ * Houblons de la première liste fournie (version 0.56) absents de la liste définitive. Ceux qu’un utilisateur avait déjà fusionnés avec la version 0.56
+ * sont recréés comme houblons personnalisés (même identifiant) pour que ses recettes les retrouvent.
+ */
+export const HOPS_RETIRES: Hop[] = [
+  { id: "personnalises-20-citra-25-chinook", name: "20 Citra 25 Chinook", brand: "Personnalisés", aa: 12, aroma: "" },
+  { id: "personnalises-amarillo-hopstand-a-80", name: "Amarillo hopstand à 80°", brand: "Personnalisés", aa: 0, aroma: "" },
+  { id: "personnalises-combi-citra-el-dorado-simcoe", name: "combi citra el dorado simcoe", brand: "Personnalisés", aa: 13, aroma: "" },
+  { id: "personnalises-combo-citra-sabro-el-dorado", name: "Combo Citra Sabro El dorado", brand: "Personnalisés", aa: 13.8, aroma: "" },
+  { id: "personnalises-cryo-citra-simcoe-ekuanot", name: "Cryo - Citra Simcoe Ekuanot", brand: "Personnalisés", aa: 22, aroma: "" },
+  { id: "personnalises-cryo-citra-mosaic-ekuanot-soit-3-75-l", name: "Cryo citra mosaic ekuanot soit 3.75 l", brand: "Personnalisés", aa: 14.75, aroma: "" },
+  { id: "personnalises-cryo-citra-simcoe-ekuanot-2eme-dh", name: "Cryo Citra Simcoe EkuAnot  2eme DH", brand: "Personnalisés", aa: 22, aroma: "" },
+  { id: "personnalises-cryo-citra-simcoe-ekuonot-1er-dh", name: "Cryo Citra Simcoe Ekuonot 1er DH", brand: "Personnalisés", aa: 22, aroma: "" },
+  { id: "personnalises-dh-3g-l-citra-el-dorado-sabro", name: "DH 3g/L Citra El Dorado Sabro", brand: "Personnalisés", aa: 14.75, aroma: "" },
+  { id: "personnalises-dip-citra-el-dorado-simcoe", name: "DIP citra el dorado simcoe", brand: "Personnalisés", aa: 13, aroma: "" },
+  { id: "personnalises-eau-rajoutee", name: "Eau Rajoutée", brand: "Personnalisés", aa: 0, aroma: "" },
+  { id: "personnalises-extrait-houblon-isomerise", name: "Extrait houblon isomerisé", brand: "Personnalisés", aa: 24, aroma: "" },
+  { id: "personnalises-houblon-fictif-calcul-flameout", name: "Houblon fictif calcul flameout", brand: "Personnalisés", aa: 15.5, aroma: "" },
+  { id: "personnalises-lemondrop-hopstand-a-80", name: "Lemondrop hopstand à 80°", brand: "Personnalisés", aa: 0, aroma: "" },
+  { id: "personnalises-mosaic-hopstand-a-80", name: "Mosaic hopstand à 80°", brand: "Personnalisés", aa: 0, aroma: "" },
+  { id: "personnalises-recp-dh-7", name: "recp dh 7", brand: "Personnalisés", aa: 6, aroma: "" },
+  { id: "personnalises-recup", name: "Recup", brand: "Personnalisés", aa: 11, aroma: "" },
+  { id: "personnalises-recup-20-dh-neipa", name: "Recup 20% DH NEIPA", brand: "Personnalisés", aa: 12, aroma: "" },
+  { id: "personnalises-recup-citra-el-dorado-simcoe", name: "recup citra el dorado simcoe", brand: "Personnalisés", aa: 6, aroma: "" },
+  { id: "personnalises-recup-cryo", name: "recup cryo", brand: "Personnalisés", aa: 11, aroma: "" },
+  { id: "personnalises-recup-cryo-dh", name: "Recup Cryo DH", brand: "Personnalisés", aa: 12, aroma: "" },
+  { id: "personnalises-recup-dh-brut", name: "Recup dh Brut", brand: "Personnalisés", aa: 5.5, aroma: "" },
+  { id: "personnalises-recup-dh-cryo", name: "Recup DH Cryo", brand: "Personnalisés", aa: 11, aroma: "" },
+  { id: "personnalises-recup-dh-neipa", name: "Recup DH Neipa", brand: "Personnalisés", aa: 12, aroma: "" },
+  { id: "personnalises-recup-dh-red-ipa-6", name: "Recup dh red ipa 6%", brand: "Personnalisés", aa: 6, aroma: "" },
+  { id: "personnalises-recup-dh-simcoe-amarillo-columbus", name: "Recup DH simcoe amarillo columbus", brand: "Personnalisés", aa: 11.8, aroma: "" },
+  { id: "personnalises-recup-falconer-dh-rye-ipa", name: "Recup Falconer DH Rye IPA", brand: "Personnalisés", aa: 7, aroma: "" },
+  { id: "personnalises-recup-hopback-aw-simcoe-cascade-mosaic", name: "Recup HopBack AW Simcoe Cascade Mosaic", brand: "Personnalisés", aa: 9, aroma: "" },
+  { id: "personnalises-recup-rakau-verdant", name: "recup rakau verdant", brand: "Personnalisés", aa: 5, aroma: "" },
+  { id: "personnalises-recupp-dh", name: "recupp dh", brand: "Personnalisés", aa: 9, aroma: "" },
+  { id: "personnalises-recuo-20-dh-neipa", name: "Récuo 20% DH NEIPA", brand: "Personnalisés", aa: 12, aroma: "" },
+  { id: "personnalises-recup-dh", name: "Récup DH", brand: "Personnalisés", aa: 7, aroma: "" },
+  { id: "personnalises-recup-dh-2", name: "Récup DH", brand: "Personnalisés", aa: 7, aroma: "" },
+  { id: "personnalises-recup-dh-aw", name: "Récup DH AW", brand: "Personnalisés", aa: 9.5, aroma: "" },
+  { id: "personnalises-recup-dh-falconer-s-flight", name: "Récup DH Falconer's Flight", brand: "Personnalisés", aa: 7, aroma: "" },
+  { id: "personnalises-recup-dh-session-ipa", name: "Récup Dh session Ipa", brand: "Personnalisés", aa: 7.75, aroma: "" },
+  { id: "personnalises-simcoe-hopstand-a-80", name: "Simcoe hopstand à 80°", brand: "Personnalisés", aa: 0, aroma: "" },
+  { id: "personnalises-styrian-golding-savinja-golding", name: "Styrian Golding (Savinja Golding)", brand: "Personnalisés", aa: 5.25, aroma: "" },
+];
