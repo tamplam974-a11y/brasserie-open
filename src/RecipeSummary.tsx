@@ -72,7 +72,7 @@ export default function RecipeSummary({ data: d, onClose, onOpen }: { data: Reci
           </tbody>
         </table>
         <h3>Levure{yeasts.length > 1 ? 's' : ''}</h3>
-        {yeasts.length ? yeasts.map((y) => <p key={y.id}>{`${y.name} · atténuation ${y.attenuationPct} %${y.tempC ? ` · ${y.tempC} °C` : ''}`}</p>) : <p>Aucune levure choisie.</p>}
+        {yeasts.length ? yeasts.map((y) => <p key={y.id}>{`${y.name} · ${y.attenuationPct === undefined ? 'atténuation non précisée' : `atténuation ${y.attenuationPct} %`}${y.tempC ? ` · ${y.tempC} °C` : ''}`}</p>) : <p>Aucune levure choisie.</p>}
         <h3>Empâtage et eau</h3>
         <p>{d.mash.length ? d.mash.map((s) => `${s.name} ${s.temp} °C, ${s.min} min`).join(' · ') : 'Aucun palier.'}</p>
         {water && (

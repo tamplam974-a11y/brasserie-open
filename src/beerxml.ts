@@ -33,7 +33,7 @@ function recipeXml(d: RecipeState): string {
   const yeastXml = yeastIds(d).map((id) => YEASTS.find((y) => y.id === id)).filter((y): y is Yeast => !!y).map((yeast) => {
     const temps = /(\d+)\D+(\d+)/.exec(yeast.tempC);
     const liquid = yeast.brand === 'Wyeast' || yeast.brand === 'White Labs';
-    return `<YEAST>${t('NAME', yeast.name)}${t('VERSION', 1)}${t('TYPE', yeast.lager ? 'Lager' : 'Ale')}${t('FORM', liquid ? 'Liquid' : 'Dry')}${t('AMOUNT', liquid ? '0.1' : '0.011')}${t('ATTENUATION', fix(yeast.attenuationPct, 1))}${temps ? t('MIN_TEMPERATURE', temps[1]) + t('MAX_TEMPERATURE', temps[2]) : ''}</YEAST>`;
+    return `<YEAST>${t('NAME', yeast.name)}${t('VERSION', 1)}${t('TYPE', yeast.lager ? 'Lager' : 'Ale')}${t('FORM', liquid ? 'Liquid' : 'Dry')}${t('AMOUNT', liquid ? '0.1' : '0.011')}${yeast.attenuationPct === undefined ? '' : t('ATTENUATION', fix(yeast.attenuationPct, 1))}${temps ? t('MIN_TEMPERATURE', temps[1]) + t('MAX_TEMPERATURE', temps[2]) : ''}</YEAST>`;
   }).join('');
   const steps = d.mash.map((s, i) =>
     `<MASH_STEP>${t('NAME', s.name || 'Palier')}${t('VERSION', 1)}${t('TYPE', 'Infusion')}${t('STEP_TEMP', fix(num(s.temp) || 0, 1))}${t('STEP_TIME', fix(num(s.min) || 0, 0))}${i === 0 && water ? t('INFUSE_AMOUNT', fix(water.strikeL, 1)) : ''}</MASH_STEP>`).join('');

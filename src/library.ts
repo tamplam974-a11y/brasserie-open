@@ -1,4 +1,4 @@
-import { HOPS, MALTS, YEASTS, hopId, maltId, restoreHop, restoreMalt, restoreYeast } from './data/ingredients';
+import { HOPS, MALTS, YEASTS, hopId, maltId, restoreHop, restoreMalt, restoreYeast, yeastId } from './data/ingredients';
 import { STYLES, upsertStyles } from './data/styles';
 import { calcRecipe, mashWater, strikeTemperature, type RecipeResult } from './engine';
 import { settings } from './settings';
@@ -78,7 +78,7 @@ export const currentBrewDate = (now = new Date()): string => `${String(now.getMo
 
 export function defaultRecipe(name = 'Ma recette'): RecipeState {
   return {
-    name, brewDate: '', styleId: '21A', vol: '20', eff: '72', yeastId: 'us05', extraYeasts: [],
+    name, brewDate: '', styleId: '21A', vol: '20', eff: '72', yeastId: 'fermentis-safale-us-05', extraYeasts: [],
     mrows: [{ id: 'best-malz-best-pale-ale', kg: '5' }, { id: 'best-malz-best-caramel-hell', kg: '0,5' }],
     hrows: [
       { id: 'allemagne-magnum', grams: '15', aa: '13', use: 'boil', min: '60', temp: '100' },
@@ -106,8 +106,9 @@ export const yeastIds = (d: { yeastId: string; extraYeasts: string[] }): string[
 /** Levure principale et levures supplémentaires d’une recette lue : identifiants inconnus et doublons écartés, jamais de principale vide avec des supplémentaires. */
 function yeastFields(o: Record<string, unknown>, fallback: string): { yeastId: string; extraYeasts: string[] } {
   const valid = (x: unknown): x is string => typeof x === 'string' && YEASTS.some((y) => y.id === x);
-  const main = o.yeastId === '' || valid(o.yeastId) ? (o.yeastId as string) : fallback;
-  const extras = [...new Set(Array.isArray(o.extraYeasts) ? (o.extraYeasts as unknown[]).filter(valid) : [])].filter((id) => id !== main);
+  const mapped = (x: unknown) => (typeof x === 'string' ? yeastId(x) : x);
+  const main = o.yeastId === '' || valid(mapped(o.yeastId)) ? (mapped(o.yeastId) as string) : fallback;
+  const extras = [...new Set(Array.isArray(o.extraYeasts) ? (o.extraYeasts as unknown[]).map(mapped).filter(valid) : [])].filter((id) => id !== main);
   return main === '' && extras.length ? { yeastId: extras[0], extraYeasts: extras.slice(1) } : { yeastId: main, extraYeasts: extras };
 }
 
@@ -336,8 +337,8 @@ function restoreCustoms(o: Record<string, unknown>): Record<string, unknown> {
     }
   }
   for (const y of list('yeasts')) {
-    if (isStr(y.id) && isStr(y.name) && isNum(y.attenuationPct)) {
-      map.set(y.id, restoreYeast({ id: y.id, name: y.name, brand: isStr(y.brand) ? y.brand : undefined, attenuationPct: y.attenuationPct, tempC: typeof y.tempC === 'string' ? y.tempC : '', lager: y.lager === true }));
+    if (isStr(y.id) && isStr(y.name)) {
+      map.set(y.id, restoreYeast({ id: y.id, name: y.name, brand: isStr(y.brand) ? y.brand : undefined, attenuationPct: isNum(y.attenuationPct) ? y.attenuationPct : undefined, tempC: typeof y.tempC === 'string' ? y.tempC : '', lager: y.lager === true }));
     }
   }
   for (const s of list('style')) {

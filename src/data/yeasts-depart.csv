@@ -1,0 +1,258 @@
+﻿nom;marque;attenuation;temperature;type
+Belgian Saison I Ale;Personnalisés;70;20–24;ale
+Roselare Belgian Blend;Personnalisés;80;13–27;ale
+American Wheat Ale;Personnalisés;76;14–23;ale
+SafAle English Ale;Personnalisés;73;15–24;ale
+SafBrew Specialty Ale;Personnalisés;73;16–22;ale
+SafBrew Ale;Personnalisés;73;18–22;ale
+Safbrew abbaye;Personnalisés;72;18–21;ale
+Safbrew Wheat;Personnalisés;68;15–24;ale
+Safale American;Personnalisés;76,5;15–24;ale
+Super High Gravity Ale;Personnalisés;82;21–23;ale
+Irish Ale Yeast;Personnalisés;71,5;18–20;ale
+California Ale;Personnalisés;76,5;20–23;ale
+American Ale;Personnalisés;75;16–22;ale
+Belgian Abbey II;Personnalisés;75;18–24;ale
+French Saison;Personnalisés;80;18–25;ale
+London Ale III;Personnalisés;73;18–23;ale
+Irish Ale;Personnalisés;73;17–22;ale
+Urquell Lager;Personnalisés;74;9–14;lager
+Scottish Ale;Personnalisés;71;13–24;ale
+Belgian Ardennes;Personnalisés;85;18–29;ale
+Amalgamation Brett super blend WLP4637;Personnalisés;72;18–21;ale
+London Ale;Personnalisés;71;19–22;ale
+Kolsch;Personnalisés;76,5;17–22;ale
+Belgian Lambic Blend;Personnalisés;77,5;17–24;ale
+Philly sour;Personnalisés;76;14–23;ale
+US West Coast;Personnalisés;81;18–23;ale
+Kveik Sigmound's vossseiche;Personnalisés;76,5;18–21;ale
+Voss Kveik;Personnalisés;78,5;22–37;ale
+Bavarian Lager;Personnalisés;77,5;7–14;lager
+OYL052 Conan;Personnalisés;75;16–22;ale
+Farmhouse Ale;Personnalisés;76,5;21–29;ale
+Munuch Classic Wheat Beer;Personnalisés;70;17–22;ale
+Hornindal Kveik;Personnalisés;78,5;22–37;ale
+Conan/ Ebbegarden;Personnalisés;75;16–22;ale
+Lida Kveik;Personnalisés;78,5;22–37;ale
+German Ale/Kolsch;Personnalisés;75;18–21;ale
+Bruxellensis Trois Vrai WLP648;Personnalisés;87,5;21–29;ale
+Jovaru;Personnalisés;78,5;22–37;ale
+Ebbegarden;Personnalisés;75;16–22;ale
+Culture Sacrilège;Personnalisés;77,5;19–22;ale
+Hornindal Kveik Ale Yeast;Personnalisés;78,5;22–37;ale
+Wyeast 1010;Personnalisés;80;18-24°;ale
+Verdant;Personnalisés;73;18–23;ale
+SafAle US-05;Fermentis;78-82;18-26;ale
+SafAle S-04;Fermentis;74-82;18-26;ale
+SafAle S-33;Fermentis;68-72;18-26;ale
+SafAle T-58;Fermentis;72-78;18-26;ale
+SafAle K-97;Fermentis;80-84;18-26;ale
+SafAle WB-06;Fermentis;86-90;18-26;ale
+SafAle BE-256;Fermentis;82-86;18-26;ale
+SafAle BE-134;Fermentis;89-93;18-26;ale
+SafAle F-2;Fermentis;;15-25;refermentation
+SafAle BW-20;Fermentis;;;ale
+SafAle W-68;Fermentis;;;ale
+SafAle LDN-3;Fermentis;;;ale
+SafLager W-34/70;Fermentis;80-84;12-18;lager
+SafLager S-23;Fermentis;80-84;12-18;lager
+SafLager S-189;Fermentis;80-84;12-18;lager
+SafLager E-30;Fermentis;;12-18;lager
+SafLager SH-45;Fermentis;;;lager
+SafBrew HA-18;Fermentis;;;ale
+SafBrew DA-16;Fermentis;;;ale
+SafBrew LA-01;Fermentis;;;ale
+SafBrew LA-02;Fermentis;;;ale
+SafBrew DW-17;Fermentis;;;ale
+SafBrew LD-20;Fermentis;;;lager
+SafBrew BR-8;Fermentis;;;brett
+LalBrew Abbaye;Lallemand;77-83;17-25;ale
+LalBrew Belle Saison;Lallemand;86-94;20-35;ale
+LalBrew BRY-97;Lallemand;78-84;15-22;ale
+LalBrew CBC-1;Lallemand;;15-25;refermentation
+LalBrew Diamond;Lallemand;77-83;10-15;lager
+LalBrew Farmhouse;Lallemand;78-84;22-30;ale
+LalBrew LoNa;Lallemand;16-20;20-25;ale
+LalBrew Munich Classic;Lallemand;;17-22;ale
+LalBrew New England;Lallemand;75-85;15-22;ale
+LalBrew Nottingham;Lallemand;78-84;10-25;ale
+LalBrew Novalager;Lallemand;78-82;10-20;lager
+LalBrew Pomona;Lallemand;75-85;18-22;ale
+LalBrew Verdant IPA;Lallemand;75-82;18-23;ale
+LalBrew Voss;Lallemand;76-82;25-40;ale
+LalBrew Windsor;Lallemand;;15-22;ale
+LalBrew Wit;Lallemand;;17-22;ale
+LalBrew House Ale;Lallemand;;;ale
+LalBrew Aurora;Lallemand;;;ale
+LalBrew Sourvisiae;Lallemand;;20-25;ale
+M02 - French Cider;Mangrove Jack's;;12-28;cider
+M12 - Kveik;Mangrove Jack's;75-85;20-40;ale
+M15 - Empire Ale;Mangrove Jack's;70-75;18-22;ale
+M20 - Bavarian Wheat;Mangrove Jack's;70-75;18-30;ale
+M21 - Belgian Wit;Mangrove Jack's;70-75;18-25;ale
+M24 - Versa Lager;Mangrove Jack's;75-82;8-20;lager
+M29 - French Saison;Mangrove Jack's;85-95;26-32;ale
+M31 - Belgian Tripel;Mangrove Jack's;80-85;18-28;ale
+M36 - Liberty Bell Ale;Mangrove Jack's;74-78;18-23;ale
+M41 - Belgian Ale;Mangrove Jack's;74-78;18-28;ale
+M42 - New World Strong Ale;Mangrove Jack's;75-80;18-25;ale
+M44 - US West Coast;Mangrove Jack's;75-80;18-23;ale
+M47 - Belgian Abbey;Mangrove Jack's;72- diligently;18-25;ale
+M54 - Californian Lager;Mangrove Jack's;77-82;18-20;lager
+M66 - Hophead Ale;Mangrove Jack's;75-80;18-22;ale
+M76 - Bavarian Lager;Mangrove Jack's;75-80;8-14;lager
+M84 - Bohemian Lager;Mangrove Jack's;72-78;10-15;lager
+WLP001 California Ale Yeast;White Labs;;;ale
+WLP002 English Ale Yeast;White Labs;;;ale
+WLP003 German Ale II Yeast;White Labs;;;ale
+WLP004 Irish Ale Yeast;White Labs;;;ale
+WLP005 British Ale Yeast;White Labs;;;ale
+WLP006 Bedford British Ale Yeast;White Labs;;;ale
+WLP007 Crisp English Ale Yeast;White Labs;;;ale
+WLP008 East Coast Ale Yeast;White Labs;;;ale
+WLP009 Australian Ale Yeast;White Labs;;;ale
+WLP011 European Ale Yeast;White Labs;;;ale
+WLP013 London Ale Yeast;White Labs;;;ale
+WLP017 Whitbread II Ale Yeast;White Labs;;;ale
+WLP019 California IV Ale Yeast;White Labs;;;ale
+WLP022 Essex Ale Yeast;White Labs;;;ale
+WLP023 Burton Ale Yeast;White Labs;;;ale
+WLP025 Southwold Ale Yeast;White Labs;;;ale
+WLP026 Premium Bitter Ale Yeast;White Labs;;;ale
+WLP028 Edinburgh Scottish Ale Yeast;White Labs;;;ale
+WLP029 German/Kölsch Ale Yeast;White Labs;;;ale
+WLP030 Thames Valley Ale Yeast;White Labs;;;ale
+WLP041 Pacific Ale Yeast;White Labs;;;ale
+WLP051 California V Ale Yeast;White Labs;;;ale
+WLP066 London Fog Ale Yeast;White Labs;;;ale
+WLP067 Coastal Haze Ale Yeast Blend;White Labs;;;blend
+WLP077 Tropicale Yeast Blend;White Labs;;;blend
+WLP080 Cream Ale Yeast Blend;White Labs;;;blend
+WLP090 San Diego Super Ale Yeast;White Labs;;;ale
+WLP095 Burlington Ale Yeast;White Labs;;;ale
+WLP300 Hefeweizen Ale Yeast;White Labs;;;ale
+WLP320 American Hefeweizen Ale Yeast;White Labs;;;ale
+WLP351 Bavarian Weizen Ale Yeast;White Labs;;;ale
+WLP380 Hefeweizen IV Ale Yeast;White Labs;;;ale
+WLP400 Belgian Wit Ale Yeast;White Labs;;;ale
+WLP410 Belgian Wit II Ale Yeast;White Labs;;;ale
+WLP500 Monastery Ale Yeast;White Labs;;;ale
+WLP510 Bastogne Belgian Ale Yeast;White Labs;;;ale
+WLP530 Abbey Ale Yeast;White Labs;;;ale
+WLP550 Belgian Ale Yeast;White Labs;;;ale
+WLP565 Belgian Saison I Ale Yeast;White Labs;;;ale
+WLP570 Belgian Golden Ale Yeast;White Labs;;;ale
+WLP575 Belgian Style Ale Yeast Blend;White Labs;;;blend
+WLP585 Belgian Saison III Ale Yeast;White Labs;;;ale
+WLP590 French Saison Ale Yeast;White Labs;;;ale
+WLP650 Brettanomyces bruxellensis;White Labs;;;brett
+WLP653 Brettanomyces lambicus;White Labs;;;brett
+WLP655 Belgian Sour Mix 1;White Labs;;;brett
+WLP670 American Farmhouse Blend;White Labs;;;blend
+WLP675 Malolactic Culture;White Labs;;;ale
+WLP800 Pilsner Lager Yeast;White Labs;;;lager
+WLP802 Czech Budejovice Lager Yeast;White Labs;;;lager
+WLP810 San Francisco Lager Yeast;White Labs;;;lager
+WLP820 Octoberfest/Märzen Lager Yeast;White Labs;;;lager
+WLP830 German Lager Yeast;White Labs;;;lager
+WLP833 German Bock Lager Yeast;White Labs;;;lager
+WLP838 Southern German Lager Yeast;White Labs;;;lager
+WLP840 American Lager Yeast;White Labs;;;lager
+WLP860 Munich Helles Lager Yeast;White Labs;;;lager
+WLP885 Zurich Lager Yeast;White Labs;;;lager
+WLP940 Mexican Lager Yeast;White Labs;;;ale
+Wyeast 1007 German Ale;Wyeast;;;ale
+Wyeast 1010 American Wheat;Wyeast;;;ale
+Wyeast 1026-PC British Cask Ale;Wyeast;;;ale
+Wyeast 1028 London Ale;Wyeast;;;ale
+Wyeast 1056 American Ale;Wyeast;;;ale
+Wyeast 1084 Irish Ale;Wyeast;;;ale
+Wyeast 1087-PC Bohemian Ale Blend;Wyeast;;;blend
+Wyeast 1098 British Ale;Wyeast;;;ale
+Wyeast 1099 Whitbread Ale;Wyeast;;;ale
+Wyeast 1187 Ringwood Ale;Wyeast;;;ale
+Wyeast 1203-PC Burton IPA Blend;Wyeast;;;blend
+Wyeast 1214 Belgian Abbey Style Ale;Wyeast;;;ale
+Wyeast 1217-PC West Coast IPA;Wyeast;;;ale
+Wyeast 1272 American Ale II;Wyeast;;;ale
+Wyeast 1275 Thames Valley Ale;Wyeast;;;ale
+Wyeast 1318 London Ale III;Wyeast;;;ale
+Wyeast 1332 Northwest Ale;Wyeast;;;ale
+Wyeast 1335 British Ale II;Wyeast;;;ale
+Wyeast 1388 Belgian Strong Ale;Wyeast;;;ale
+Wyeast 1450 Denny’s Favorite 50;Wyeast;;;ale
+Wyeast 1469 West Yorkshire Ale;Wyeast;;;ale
+Wyeast 1581-PC Belgian Stout;Wyeast;;;ale
+Wyeast 1728 Scottish Ale;Wyeast;;;ale
+Wyeast 1762 Belgian Abbey Style Ale II;Wyeast;;;ale
+Wyeast 1768-PC English Special Bitter;Wyeast;;;ale
+Wyeast 1882-PC Thames Valley Ale II;Wyeast;;;ale
+Wyeast 1968 London ESB Ale;Wyeast;;;ale
+Wyeast 2000-PC Budvar Lager;Wyeast;;;lager
+Wyeast 2001-PC Pilsner Urquell H-Strain;Wyeast;;;lager
+Wyeast 2002-PC Gambrinus Style Lager;Wyeast;;;lager
+Wyeast 2007 Pilsen Lager;Wyeast;;;lager
+Wyeast 2035-PC American Lager;Wyeast;;;lager
+Wyeast 2042-PC Danish Lager;Wyeast;;;lager
+Wyeast 2105-PC Rocky Mountain Lager;Wyeast;;;lager
+Wyeast 2112 California Lager;Wyeast;;;lager
+Wyeast 2124 Bohemian Lager;Wyeast;;;lager
+Wyeast 2206 Bavarian Lager;Wyeast;;;lager
+Wyeast 2247-PC European Lager;Wyeast;;;lager
+Wyeast 2272-PC North American Lager;Wyeast;;;lager
+Wyeast 2278 Czech Pils;Wyeast;;;lager
+Wyeast 2308 Munich Lager;Wyeast;;;lager
+Wyeast 2352-PC Munich Lager II;Wyeast;;;lager
+Wyeast 2487-PC Hella Bock Lager;Wyeast;;;lager
+Wyeast 2565 Kölsch;Wyeast;;;ale
+Wyeast 2575-PC Kölsch II;Wyeast;;;ale
+Wyeast 2633 Octoberfest Lager Blend;Wyeast;;;blend
+Wyeast 2782-PC Staro Prague Lager;Wyeast;;;lager
+Wyeast 3031-PC Saison-Brett Blend;Wyeast;;;blend
+Wyeast 3056 Bavarian Wheat Blend;Wyeast;;;blend
+Wyeast 3068 Weihenstephan Weizen;Wyeast;;;ale
+Wyeast 3191-PC Berliner Weisse Blend;Wyeast;;;blend
+Wyeast 3209-PC Oud Bruin Ale Blend;Wyeast;;;blend
+Wyeast 3278 Belgian Lambic Blend;Wyeast;;;blend
+Wyeast 3333-PC German Wheat;Wyeast;;;ale
+Wyeast 3463-PC Forbidden Fruit;Wyeast;;;ale
+Wyeast 3522 Belgian Ardennes;Wyeast;;;ale
+Wyeast 3638 Bavarian Wheat;Wyeast;;;ale
+Wyeast 3655-PC Belgian Schelde Ale;Wyeast;;;ale
+Wyeast 3711 French Saison;Wyeast;;;ale
+Wyeast 3724 Belgian Saison;Wyeast;;;ale
+Wyeast 3725-PC Bière de Garde;Wyeast;;;ale
+Wyeast 3726 Farmhouse Ale;Wyeast;;;ale
+Wyeast 3739-PC Flanders Golden Ale;Wyeast;;;blend
+Wyeast 3763 Roeselare Ale Blend;Wyeast;;;blend
+Wyeast 3787 Belgian High Gravity;Wyeast;;;ale
+Wyeast 3789-PC Belgian Style Blend;Wyeast;;;blend
+Wyeast 3822-PC Belgian Dark Ale;Wyeast;;;ale
+Wyeast 3864-PC Canadian/Belgian Ale;Wyeast;;;ale
+Wyeast 3942-PC Belgian Wheat;Wyeast;;;ale
+Wyeast 3944 Belgian Witbier;Wyeast;;;ale
+Wyeast 5112 Brettanomyces bruxellensis;Wyeast;;;brett
+Wyeast 5151-PC Brettanomyces claussenii;Wyeast;;;brett
+Wyeast 5526 Brettanomyces lambicus;Wyeast;;;brett
+Wyeast 9097-PC Old Ale Blend;Wyeast;;;blend
+Apres Ski;WHC;;;lager
+Banana Split;WHC;;;ale
+Belgian Haze;WHC;;;ale
+Blitz Lager;WHC;;;lager
+British Pub Ale;WHC;;;ale
+Einstein;WHC;;;lager
+Farmhouse Vibes;WHC;;;ale
+Fountainbridge;WHC;;;ale
+Haze Heaven;WHC;;;ale
+High Voltage;WHC;;;ale
+Hormindal Kveik - Bjorn;WHC;;;ale
+LAX;WHC;76-80;18-22;ale
+Low Rider;WHC;;;ale
+Mango Madness;WHC;;;ale
+Old English;WHC;;;ale
+Pineapple Passion;WHC;;;ale
+Saturated;WHC;73-77;19-22;ale
+Voss Kveik - Ragnar;WHC;;;ale
+Thiol Unleashed;WHC;;;ale
+Zero Hero;WHC;;;ale
+Cerveza Campeón;WHC;;;lager

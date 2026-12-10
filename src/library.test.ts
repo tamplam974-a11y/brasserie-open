@@ -188,18 +188,18 @@ describe('date de brassage', () => {
 });
 
 describe('plusieurs levures', () => {
-  const sorted = [...YEASTS].sort((a, b) => a.attenuationPct - b.attenuationPct);
+  const sorted = YEASTS.filter((y) => y.attenuationPct !== undefined).sort((a, b) => a.attenuationPct! - b.attenuationPct!);
   const low = sorted[0], high = sorted[sorted.length - 1];
   it('liste la levure principale puis les autres, sans les lignes vides', () => {
-    expect(yeastIds({ yeastId: 'us05', extraYeasts: [low.id, '', high.id] })).toEqual(['us05', low.id, high.id]);
+    expect(yeastIds({ yeastId: 'fermentis-safale-us-05', extraYeasts: [low.id, '', high.id] })).toEqual(['fermentis-safale-us-05', low.id, high.id]);
     expect(yeastIds({ yeastId: '', extraYeasts: [] })).toEqual([]);
     expect(defaultRecipe().extraYeasts).toEqual([]);
     expect(blankRecipe().extraYeasts).toEqual([]);
   });
   it('nettoie les levures supplémentaires à la lecture', () => {
-    expect(sanitize({ yeastId: 'us05', extraYeasts: [low.id, low.id, 'inconnue', 'us05', 5] }).extraYeasts).toEqual([low.id]);
-    expect(sanitize({ yeastId: 'us05' }).extraYeasts).toEqual([]);
-    expect(sanitize({ yeastId: 'us05', extraYeasts: 'oups' }).extraYeasts).toEqual([]);
+    expect(sanitize({ yeastId: 'fermentis-safale-us-05', extraYeasts: [low.id, low.id, 'inconnue', 'fermentis-safale-us-05', 5] }).extraYeasts).toEqual([low.id]);
+    expect(sanitize({ yeastId: 'fermentis-safale-us-05' }).extraYeasts).toEqual([]);
+    expect(sanitize({ yeastId: 'fermentis-safale-us-05', extraYeasts: 'oups' }).extraYeasts).toEqual([]);
     const promue = sanitize({ yeastId: '', extraYeasts: [low.id, high.id] });
     expect(promue.yeastId).toBe(low.id);
     expect(promue.extraYeasts).toEqual([high.id]);
@@ -210,7 +210,7 @@ describe('plusieurs levures', () => {
     const duo = { ...seul, extraYeasts: [high.id] };
     const solo = compute2({ ...defaultRecipe(), yeastId: high.id })!;
     expect(compute2(duo)!.fg).toBeCloseTo(solo.fg, 10);
-    if (high.attenuationPct > low.attenuationPct) expect(compute2(duo)!.fg).toBeLessThan(compute2(seul)!.fg);
+    if ((high.attenuationPct ?? 0) > (low.attenuationPct ?? 0)) expect(compute2(duo)!.fg).toBeLessThan(compute2(seul)!.fg);
     expect(compute2({ ...defaultRecipe(), yeastId: high.id, extraYeasts: [low.id] })!.fg).toBeCloseTo(solo.fg, 10);
     expect(compute2({ ...defaultRecipe(), yeastId: '', extraYeasts: [] })!.attenuationPct).toBeCloseTo(75, 6);
   });

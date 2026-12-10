@@ -587,7 +587,7 @@ export default function RecipeBuilder({ openRequest, deleteRequest, reorderReque
       <div className="row yrow head" aria-hidden="true"><span>Levure</span><span>Atténuation</span><span>Fermentation</span></div>
       <div className="row yrow">
         <Picker label="Levure" items={YEASTS} value={yeastId} onPick={setYeastId} />
-        <output className="pct" aria-label="Atténuation typique">{yeast ? `${yeast.attenuationPct} %` : '–'}</output>
+        <output className="pct" aria-label="Atténuation typique">{yeast?.attenuationPct !== undefined ? `${yeast.attenuationPct} %` : '–'}</output>
         <output className="pct" aria-label="Température de fermentation">{yeast?.tempC ? `${yeast.tempC} °C` : '–'}</output>
       </div>
       {extraYeasts.map((yid, i) => {
@@ -595,7 +595,7 @@ export default function RecipeBuilder({ openRequest, deleteRequest, reorderReque
         return (
           <div className="row yrow more" key={i}>
             <Picker label={`Levure ${i + 2}`} items={YEASTS} value={yid} onPick={(id) => setExtraYeasts(extraYeasts.map((x, j) => (j === i ? id : x)))} />
-            <output className="pct" aria-label={`Atténuation de la levure ${i + 2}`}>{y2 ? `${y2.attenuationPct} %` : '–'}</output>
+            <output className="pct" aria-label={`Atténuation de la levure ${i + 2}`}>{y2?.attenuationPct !== undefined ? `${y2.attenuationPct} %` : '–'}</output>
             <output className="pct" aria-label={`Température de la levure ${i + 2}`}>{y2?.tempC ? `${y2.tempC} °C` : '–'}</output>
             <button onClick={() => setExtraYeasts(extraYeasts.filter((_, j) => j !== i))} aria-label={`Supprimer la levure ${i + 2}`} title="Supprimer cette levure">×</button>
           </div>
@@ -604,6 +604,7 @@ export default function RecipeBuilder({ openRequest, deleteRequest, reorderReque
       <div className="yadd">
         <button className="add" onClick={() => setExtraYeasts([...extraYeasts, ''])}>+ Levure</button>
         {extraYeasts.length > 0 && <span className="hint">Plusieurs levures : la densité finale utilise l’atténuation la plus élevée.</span>}
+        {allYeasts.length > 0 && allYeasts.every((y) => y.attenuationPct === undefined) && <span className="hint">Atténuation non précisée pour cette levure : 75 % supposés pour la densité finale.</span>}
       </div>
       <details className="mash">
         <summary>Empâtage et volumes d’eau</summary>

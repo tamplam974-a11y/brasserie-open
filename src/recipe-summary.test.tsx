@@ -11,7 +11,7 @@ describe('résumé d’une recette', () => {
   localStorage.setItem('brasserie-open:bibliotheque', JSON.stringify({
     current: 'r1',
     items: [
-      { id: 'r1', data: { name: '113 Grape ale', mrows: [{ id: 'pale', kg: '5' }, { id: '', kg: '' }], hrows: [{ id: 'etats-unis-citra', grams: '30', aa: '12,5', use: 'dryhop', min: '0', temp: '80' }, { id: '', grams: '', aa: '', use: 'boil', min: '60', temp: '100' }], yeastId: 'us05', notes: { before: 'Penser au zeste', during: '', after: '' } } },
+      { id: 'r1', data: { name: '113 Grape ale', mrows: [{ id: 'pale', kg: '5' }, { id: '', kg: '' }], hrows: [{ id: 'etats-unis-citra', grams: '30', aa: '12,5', use: 'dryhop', min: '0', temp: '80' }, { id: '', grams: '', aa: '', use: 'boil', min: '60', temp: '100' }], yeastId: 'fermentis-safale-us-05', notes: { before: 'Penser au zeste', during: '', after: '' } } },
       { id: 'r2', data: { name: '114 Stout' } },
     ],
   }));

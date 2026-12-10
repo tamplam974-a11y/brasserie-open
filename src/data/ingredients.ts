@@ -1,5 +1,7 @@
 import { MALTS_DEPART } from './malts';
 import { HOPS_DEPART } from './hops';
+import { YEASTS_DEPART } from './yeasts';
+import { LEGACY_YEAST_IDS } from './yeasts-legacy';
 import { LEGACY_HOP_IDS } from './hops-legacy';
 import { HOPS_RETIRES } from './hops-retires';
 import { LEGACY_MALT_IDS } from './malts-legacy';
@@ -7,24 +9,10 @@ import { LEGACY_MALT_IDS } from './malts-legacy';
 /** Valeurs typiques génériques, à ajuster selon la fiche technique de votre fournisseur. */
 export interface Malt { id: string; name: string; extractPct: number; ebc: number; brand?: string; custom?: boolean }
 export interface Hop { id: string; name: string; aa: number; aroma: string; brand?: string; custom?: boolean }
-export interface Yeast { id: string; name: string; attenuationPct: number; tempC: string; brand?: string; custom?: boolean; lager?: boolean }
-
-const GEN_YEASTS: Yeast[] = [
-  { id: 'us05', name: 'Ale américaine neutre (type US-05)', attenuationPct: 80, tempC: '15–22' },
-  { id: 's04', name: 'Ale anglaise (type S-04)', attenuationPct: 75, tempC: '15–20' },
-  { id: 'k97', name: 'Kölsch / ale allemande (type K-97)', attenuationPct: 80, tempC: '15–20' },
-  { id: 'wb06', name: 'Blanche / weizen (type WB-06)', attenuationPct: 75, tempC: '18–24' },
-  { id: 'belge', name: 'Ale belge d’abbaye', attenuationPct: 80, tempC: '18–26' },
-  { id: 'saison', name: 'Saison (type diastaticus)', attenuationPct: 88, tempC: '20–32' },
-  { id: 'lager', name: 'Lager (type W-34/70)', attenuationPct: 82, tempC: '10–15' },
-  { id: 'kveik', name: 'Kveik', attenuationPct: 78, tempC: '25–38' },
-];
+export interface Yeast { id: string; name: string; /** absente quand elle n'est pas précisée : le calcul suppose alors 75 % */ attenuationPct?: number; tempC: string; brand?: string; custom?: boolean; lager?: boolean }
 
 const GEN = 'Génériques';
 const slug = (t: string) => t.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const yeastsOf = (brand: string, rows: [string, number, string, boolean?][]): Yeast[] =>
-  rows.map(([n, attenuationPct, tempC, lager]) => ({ id: slug(`${brand} ${n}`), name: `${brand} ${n}`, brand, attenuationPct, tempC, lager: !!lager }));
-
 /**
  * Catalogues de départ : valeurs INDICATIVES (couleur EBC, extrait %, atténuation %),
  * à vérifier sur la fiche technique du fabricant. Les ingrédients personnalisés se règlent dans l’onglet Ingrédients.
@@ -32,13 +20,7 @@ const yeastsOf = (brand: string, rows: [string, number, string, boolean?][]): Ye
 export const MALTS: Malt[] = MALTS_DEPART.map((x) => ({ ...x }));
 /** Alpha-acides indicatifs : ils varient selon la récolte, ajustez-les dans la recette. */
 export const HOPS: Hop[] = HOPS_DEPART.map((x) => ({ ...x }));
-export const YEASTS: Yeast[] = [
-  ...GEN_YEASTS.map((x) => ({ ...x, brand: GEN })),
-  ...yeastsOf('Lallemand', [['Nottingham', 80, '14–21'], ['BRY-97', 80, '15–22'], ['Verdant IPA', 80, '18–23'], ['New England', 77, '18–23'], ['Windsor', 70, '15–22'], ['London ESB', 70, '18–22'], ['Köln', 78, '15–20'], ['Abbaye', 80, '17–25'], ['Belle Saison', 92, '20–35'], ['Munich Classic', 75, '17–22'], ['Diamond Lager', 80, '10–15', true], ['Voss Kveik', 78, '25–40']]),
-  ...yeastsOf('Wyeast', [['1056 American Ale', 75, '15–22'], ['1272 American Ale II', 74, '16–22'], ['1318 London Ale III', 73, '18–23'], ['1098 British Ale', 74, '18–22'], ['1968 London ESB', 69, '18–22'], ['1469 West Yorkshire', 69, '18–22'], ['3068 Weihenstephan Weizen', 75, '18–24'], ['3944 Belgian Witbier', 74, '16–24'], ['3787 Trappist High Gravity', 76, '18–26'], ['1214 Belgian Abbey', 76, '18–25'], ['3711 French Saison', 80, '18–35'], ['3724 Belgian Saison', 80, '18–32'], ['2124 Bohemian Lager', 71, '9–13', true], ['2206 Bavarian Lager', 75, '8–13', true], ['3763 Roeselare Blend', 80, '18–24'], ['3278 Belgian Lambic Blend', 80, '18–24']]),
-  ...yeastsOf('White Labs', [['WLP001 California Ale', 77, '20–23'], ['WLP002 English Ale', 67, '18–20'], ['WLP005 British Ale', 70, '18–21'], ['WLP008 East Coast Ale', 73, '20–23'], ['WLP029 German Ale/Kölsch', 75, '18–21'], ['WLP300 Hefeweizen Ale', 74, '20–22'], ['WLP400 Belgian Wit Ale', 76, '19–23'], ['WLP500 Trappist Ale', 78, '18–22'], ['WLP530 Abbey Ale', 78, '19–22'], ['WLP566 Belgian Saison II', 82, '20–24'], ['WLP800 Pilsner Lager', 75, '10–13', true], ['WLP830 German Lager', 77, '10–13', true]]),
-  ...yeastsOf('Kveik', [['Voss', 78, '25–40'], ['Hornindal', 78, '25–40'], ['Ebbegarden', 78, '25–38'], ['Framgarden', 78, '28–38'], ['Stranda', 78, '30–40'], ['Sigmund (Gjernes)', 78, '25–40'], ['Lida', 78, '25–35'], ['Skare', 78, '25–38']]),
-];
+export const YEASTS: Yeast[] = YEASTS_DEPART.map((x) => ({ ...x }));
 
 // ---- ingrédients personnalisés et catalogues importés (mémorisés dans le navigateur) ----
 export type Kind = 'malts' | 'hops' | 'yeasts';
@@ -69,6 +51,17 @@ const dynamicHopIds: Record<string, string> = (() => {
 
 /** Identifiant actuel d’un houblon : les anciens identifiants renvoient au houblon qui les remplace. */
 export const hopId = (id: string): string => dynamicHopIds[id] ?? LEGACY_HOP_IDS[id] ?? id;
+
+// Même principe pour les levures.
+const YEASTS_V2 = 'brasserie-open:yeasts-v2';
+const YEAST_IDS = 'brasserie-open:yeasts-v2-ids';
+const yeastsPending = (() => { try { return localStorage.getItem(YEASTS_V2) === null; } catch { return false; } })();
+const dynamicYeastIds: Record<string, string> = (() => {
+  try { const v = JSON.parse(localStorage.getItem(YEAST_IDS) ?? '{}') as unknown; return v && typeof v === 'object' ? (v as Record<string, string>) : {}; } catch { return {}; }
+})();
+
+/** Identifiant actuel d’une levure : les anciens identifiants renvoient à la levure qui les remplace. */
+export const yeastId = (id: string): string => dynamicYeastIds[id] ?? LEGACY_YEAST_IDS[id] ?? id;
 /** Marques dont le catalogue indicatif a été remplacé par un import. */
 const REPLACED: Record<Kind, Set<string>> = { malts: new Set(), hops: new Set(), yeasts: new Set() };
 /** Valeurs d’origine du catalogue de départ, pour annuler une modification. */
@@ -110,10 +103,11 @@ function loadCustom(): void {
     for (const k of ['malts', 'hops', 'yeasts'] as Kind[]) for (const b of Array.isArray(rep[k]) ? rep[k] : []) REPLACED[k].add(b);
     if (maltsPending) REPLACED.malts.clear();
     if (hopsPending) REPLACED.hops.clear();
+    if (yeastsPending) REPLACED.yeasts.clear();
     dropBuiltin(MALTS, REPLACED.malts); dropBuiltin(HOPS, REPLACED.hops); dropBuiltin(YEASTS, REPLACED.yeasts);
     const ov = (o.overrides ?? {}) as Record<string, Record<string, unknown>>;
     for (const [k, list] of [['malts', MALTS], ['hops', HOPS], ['yeasts', YEASTS]] as [Kind, { id: string; custom?: boolean }[]][]) {
-      if ((k === 'malts' && maltsPending) || (k === 'hops' && hopsPending)) continue;
+      if ((k === 'malts' && maltsPending) || (k === 'hops' && hopsPending) || (k === 'yeasts' && yeastsPending)) continue;
       for (const [id, patch] of Object.entries(ov[k] ?? {})) {
         const item = list.find((x) => x.id === id && !x.custom);
         const clean = cleanPatch(patch);
@@ -122,7 +116,7 @@ function loadCustom(): void {
     }
     for (const x of arr('malts')) if (ok(x, 'ebc', 'extractPct')) MALTS.push({ ...(x as unknown as Malt), brand: brandOf(x), custom: true });
     for (const x of arr('hops')) if (ok(x, 'aa')) HOPS.push({ ...(x as unknown as Hop), brand: brandOf(x), custom: true });
-    for (const x of arr('yeasts')) if (ok(x, 'attenuationPct')) YEASTS.push({ ...(x as unknown as Yeast), brand: brandOf(x), custom: true });
+    for (const x of arr('yeasts')) if (typeof x?.id === 'string' && typeof x?.name === 'string') YEASTS.push({ ...(x as unknown as Yeast), brand: brandOf(x), custom: true });
   } catch { /* données illisibles : on ignore */ }
 }
 for (const [k, list] of [['malts', MALTS], ['hops', HOPS], ['yeasts', YEASTS]] as [Kind, { id: string }[]][]) {
@@ -170,6 +164,20 @@ function restoreRetiredHops(): void {
 }
 restoreRetiredHops();
 
+function migrateYeasts(): void {
+  if (!yeastsPending) return;
+  const builtin = YEASTS.filter((y) => !y.custom);
+  for (let i = YEASTS.length - 1; i >= 0; i--) {
+    const c = YEASTS[i];
+    if (!c.custom) continue;
+    const b = builtin.find((x) => norm(x.name) === norm(c.name) && norm(x.brand ?? '') === norm(c.brand ?? ''));
+    if (b) { dynamicYeastIds[c.id] = b.id; YEASTS.splice(i, 1); }
+  }
+  try { localStorage.setItem(YEAST_IDS, JSON.stringify(dynamicYeastIds)); localStorage.setItem(YEASTS_V2, '1'); } catch { /* stockage indisponible */ }
+  saveCustom();
+}
+migrateYeasts();
+
 export function addMalt(m: { name: string; ebc: number; extractPct: number }): string {
   const id = cid();
   MALTS.push({ ...m, id, brand: CUSTOM, custom: true });
@@ -182,7 +190,7 @@ export function addHop(h: { name: string; aa: number; aroma: string }): string {
   saveCustom();
   return id;
 }
-export function addYeast(y: { name: string; attenuationPct: number; tempC: string; lager?: boolean }): string {
+export function addYeast(y: { name: string; attenuationPct?: number; tempC: string; lager?: boolean }): string {
   const id = cid();
   YEASTS.push({ ...y, id, brand: CUSTOM, custom: true });
   saveCustom();
@@ -225,7 +233,7 @@ function importInto<T extends { id: string; name: string; brand?: string; custom
 }
 export const importMalts = (rows: { name: string; brand: string; ebc: number; extractPct: number }[]) => importInto('malts', MALTS, rows);
 export const importHops = (rows: { name: string; brand: string; aa: number; aroma: string }[]) => importInto('hops', HOPS, rows);
-export const importYeasts = (rows: { name: string; brand: string; attenuationPct: number; tempC: string; lager: boolean }[]) => importInto('yeasts', YEASTS, rows);
+export const importYeasts = (rows: { name: string; brand: string; attenuationPct?: number; tempC: string; lager: boolean }[]) => importInto('yeasts', YEASTS, rows);
 
 /** Réintègre un ingrédient personnalisé venu d’un autre appareil : même identifiant s’il est libre, sinon celui d’un ingrédient de même nom et marque. */
 function restore<T extends { id: string; name: string; brand?: string; custom?: boolean }>(list: T[], item: T): string {

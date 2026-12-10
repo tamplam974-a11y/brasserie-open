@@ -106,12 +106,13 @@ export function parseMalts(text: string): Parsed<{ name: string; brand: string; 
   return out;
 }
 
-export function parseYeasts(text: string): Parsed<{ name: string; brand: string; attenuationPct: number; tempC: string; lager: boolean }> {
-  const out: Parsed<{ name: string; brand: string; attenuationPct: number; tempC: string; lager: boolean }> = { rows: [], errors: [] };
+export function parseYeasts(text: string): Parsed<{ name: string; brand: string; attenuationPct?: number; tempC: string; lager: boolean }> {
+  const out: Parsed<{ name: string; brand: string; attenuationPct?: number; tempC: string; lager: boolean }> = { rows: [], errors: [] };
   for (const { rec, line } of table(text, ['name', 'brand', 'att', 'temp', 'type'])) {
-    const attenuationPct = toNum(rec.att);
+    const unknown = !rec.att?.trim(); // atténuation non précisée : acceptée, le calcul suppose alors 75 %
+    const attenuationPct = unknown ? undefined : toNum(rec.att);
     if (!rec.name) out.errors.push(`ligne ${line} : nom manquant`);
-    else if (!(attenuationPct >= 30 && attenuationPct <= 100)) out.errors.push(`ligne ${line} : atténuation invalide (${rec.name})`);
+    else if (!unknown && !(attenuationPct! >= 10 && attenuationPct! <= 100)) out.errors.push(`ligne ${line} : atténuation invalide (${rec.name})`);
     else out.rows.push({ name: rec.name, brand: rec.brand || 'Importé', attenuationPct, tempC: rec.temp, lager: /lager|basse/i.test(rec.type) });
   }
   return out;
@@ -163,8 +164,8 @@ export const maltsToCsv = (xs: { name: string; brand?: string; ebc: number; extr
   csv('nom;marque;ebc;potentiel', xs.map((x) => [x.name, x.brand ?? '', dec(x.ebc), potentialFromExtract(x.extractPct).toFixed(5).replace('.', ',')]));
 export const hopsToCsv = (xs: { name: string; brand?: string; aa: number; aroma: string }[]) =>
   csv('nom;marque;alpha;aromes', xs.map((x) => [x.name, x.brand ?? '', dec(x.aa), x.aroma]));
-export const yeastsToCsv = (xs: { name: string; brand?: string; attenuationPct: number; tempC: string; lager?: boolean }[]) =>
-  csv('nom;marque;attenuation;temperature;type', xs.map((x) => [x.name, x.brand ?? '', dec(x.attenuationPct), x.tempC, x.lager ? 'lager' : 'ale']));
+export const yeastsToCsv = (xs: { name: string; brand?: string; attenuationPct?: number; tempC: string; lager?: boolean }[]) =>
+  csv('nom;marque;attenuation;temperature;type', xs.map((x) => [x.name, x.brand ?? '', x.attenuationPct === undefined ? '' : dec(x.attenuationPct), x.tempC, x.lager ? 'lager' : 'ale']));
 export const stylesToCsv = (xs: StyleIn[]) =>
   csv('id;nom;og_min;og_max;fg_min;fg_max;ibu_min;ibu_max;srm_min;srm_max;abv_min;abv_max',
     xs.map((x) => [x.id, x.name, ...[x.og, x.fg, x.ibu, x.srm, x.abv].flatMap((r) => [dec(r[0]), dec(r[1])])]));

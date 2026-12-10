@@ -10,7 +10,7 @@ describe('CSV de toutes les recettes', () => {
   const a = defaultRecipe('Recette A');
   a.hrows.push({ id: 'etats-unis-mosaic', grams: '30', aa: '11,5', use: 'hopstand', min: '20', temp: '75' }, { id: 'etats-unis-citra', grams: '20', aa: '12', use: 'fwh', min: '60', temp: '100' });
   a.mash = [{ name: 'Palier unique', temp: '67', min: '60' }];
-  const b = { ...defaultRecipe('Recette B ; « spéciale » "test"'), styleId: '5B', vol: '30', eff: '75', yeastId: 'k97', mrows: [{ id: 'best-malz-best-pilsen', kg: '6', ebc: '10' }], hrows: [] };
+  const b = { ...defaultRecipe('Recette B ; « spéciale » "test"'), styleId: '5B', vol: '30', eff: '75', yeastId: 'fermentis-safale-k-97', mrows: [{ id: 'best-malz-best-pilsen', kg: '6', ebc: '10' }], hrows: [] };
 
   it('relit toutes les recettes exportées', () => {
     const back = parseRecipesCsv(recipesToCsv([a, b]))!;
@@ -20,7 +20,7 @@ describe('CSV de toutes les recettes', () => {
     expect(hops(back[0])).toEqual(hops(a));
     expect(back[0].mash).toEqual(a.mash);
     expect(back[1].name).toBe(b.name);
-    expect([back[1].styleId, back[1].vol, back[1].eff, back[1].yeastId]).toEqual(['5B', '30', '75', 'k97']);
+    expect([back[1].styleId, back[1].vol, back[1].eff, back[1].yeastId]).toEqual(['5B', '30', '75', 'fermentis-safale-k-97']);
     expect(back[1].mrows).toEqual([{ id: 'best-malz-best-pilsen', kg: '6', ebc: '10' }]);
     expect(back[1].hrows).toEqual([]);
   });
@@ -64,12 +64,12 @@ describe('CSV et date de brassage', () => {
 
 describe('CSV et plusieurs levures', () => {
   it('écrit « A + B » et relit les deux levures', () => {
-    const second = YEASTS.find((y) => y.id !== 'us05')!.id;
-    const d = { ...defaultRecipe('Mixte CSV'), yeastId: 'us05', extraYeasts: [second] };
+    const second = YEASTS.find((y) => y.id !== 'fermentis-safale-us-05')!.id;
+    const d = { ...defaultRecipe('Mixte CSV'), yeastId: 'fermentis-safale-us-05', extraYeasts: [second] };
     const csv = recipesToCsv([d]);
     expect(csv).toContain(' + ');
     const back = parseRecipesCsv(csv)![0];
-    expect(back.yeastId).toBe('us05');
+    expect(back.yeastId).toBe('fermentis-safale-us-05');
     expect(back.extraYeasts).toEqual([second]);
     expect(parseRecipesCsv(recipesToCsv([defaultRecipe('Seule')]))![0].extraYeasts).toEqual([]);
   });

@@ -22,7 +22,7 @@ describe('plusieurs levures dans la recette', () => {
   const field = (label: string) => host.querySelector<HTMLInputElement>(`input[aria-label="${label}"]`);
   const btn = (text: string) => [...host.querySelectorAll('button')].find((b) => b.textContent === text)!;
   const chip = (label: string) => [...host.querySelectorAll('.chip')].find((c) => c.querySelector('small')!.textContent === label)!.querySelector('b')!.textContent!;
-  const high = [...YEASTS].sort((a, b) => b.attenuationPct - a.attenuationPct)[0];
+  const high = YEASTS.filter((y) => y.attenuationPct !== undefined).sort((a, b) => b.attenuationPct! - a.attenuationPct!)[0];
   let fg0 = 0;
 
   it('commence avec une seule levure et propose « + Levure »', async () => {
@@ -61,11 +61,11 @@ describe('plusieurs levures dans la recette', () => {
     const host2 = document.createElement('div');
     document.body.appendChild(host2);
     const root2 = createRoot(host2);
-    await act(async () => { root2.render(<RecipeSummary data={{ ...defaultRecipe('Mixte'), yeastId: 'us05', extraYeasts: [high.id] }} onClose={() => {}} onOpen={() => {}} />); });
+    await act(async () => { root2.render(<RecipeSummary data={{ ...defaultRecipe('Mixte'), yeastId: 'fermentis-safale-us-05', extraYeasts: [high.id] }} onClose={() => {}} onOpen={() => {}} />); });
     const text = host2.textContent!;
     expect(text).toContain('Levures');
     expect(text).toContain(high.name);
-    expect(text).toContain(YEASTS.find((y) => y.id === 'us05')!.name);
+    expect(text).toContain(YEASTS.find((y) => y.id === 'fermentis-safale-us-05')!.name);
     await act(async () => { root2.unmount(); });
   });
 });

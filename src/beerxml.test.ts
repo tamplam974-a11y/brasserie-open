@@ -75,12 +75,12 @@ describe('BeerXML et date de brassage', () => {
 
 describe('BeerXML et plusieurs levures', () => {
   it('exporte une balise YEAST par levure et les relit dans l’ordre', () => {
-    const second = YEASTS.find((y) => y.id !== 'us05')!.id;
-    const d = { ...defaultRecipe('Mixte'), yeastId: 'us05', extraYeasts: [second] };
+    const second = YEASTS.find((y) => y.id !== 'fermentis-safale-us-05')!.id;
+    const d = { ...defaultRecipe('Mixte'), yeastId: 'fermentis-safale-us-05', extraYeasts: [second] };
     const xml = recipeToBeerXml(d);
     expect((xml.match(/<YEAST>/g) ?? []).length).toBe(2);
     const back = parseBeerXml(xml)![0];
-    expect(back.yeastId).toBe('us05');
+    expect(back.yeastId).toBe('fermentis-safale-us-05');
     expect(back.extraYeasts).toEqual([second]);
     expect(parseBeerXml(recipeToBeerXml(defaultRecipe('Une seule')))![0].extraYeasts).toEqual([]);
   });

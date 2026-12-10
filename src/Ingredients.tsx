@@ -40,8 +40,9 @@ const hopValues = (v: Values) => {
   return v.name?.trim() && aa > 0 && aa <= 40 ? { name: v.name.trim(), aa, aroma: v.aroma?.trim() ?? '' } : null;
 };
 const yeastValues = (v: Values) => {
-  const att = num(v.att ?? '');
-  return v.name?.trim() && att > 0 && att <= 100 ? { name: v.name.trim(), attenuationPct: att, tempC: v.temp?.trim() ?? '' } : null;
+  const blank = !(v.att ?? '').trim(); // atténuation non précisée : acceptée
+  const att = blank ? undefined : num(v.att);
+  return v.name?.trim() && (blank || (att! > 0 && att! <= 100)) ? { name: v.name.trim(), attenuationPct: att, tempC: v.temp?.trim() ?? '' } : null;
 };
 
 interface Item { id: string; name: string; brand?: string; custom?: boolean }
@@ -149,8 +150,8 @@ export default function Ingredients() {
         <Catalog<Yeast>
           title="Levures" kind="yeasts" items={YEASTS}
           fields={[['name', 'Nom'], ['att', 'Atténuation (%)'], ['temp', 'Fermentation (ex. 18–22)']]}
-          detail={(y) => `atténuation ${y.attenuationPct} %${y.tempC ? ` · ${y.tempC} °C` : ''}`}
-          toForm={(y) => ({ name: y.name, att: String(y.attenuationPct).replace('.', ','), temp: y.tempC })}
+          detail={(y) => `${y.attenuationPct === undefined ? 'atténuation non précisée' : `atténuation ${y.attenuationPct} %`}${y.tempC ? ` · ${y.tempC} °C` : ''}`}
+          toForm={(y) => ({ name: y.name, att: y.attenuationPct === undefined ? '' : String(y.attenuationPct).replace('.', ','), temp: y.tempC })}
           onAdd={(v) => { const y = yeastValues(v); if (!y) return false; addYeast(y); refresh(); return true; }}
           onUpdate={(id, v) => { const y = yeastValues(v); if (!y) return false; updateYeast(id, y); refresh(); return true; }}
           onDelete={(id) => { removeCustom(YEASTS, id); refresh(); }}

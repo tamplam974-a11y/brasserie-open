@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { parseHops, parseMalts } from '../csv';
-import { HOPS, MALTS, YEASTS, addMalt, hopId, maltId, removeCustom } from './ingredients';
+import { parseHops, parseMalts, parseYeasts } from '../csv';
+import { LEGACY_YEAST_IDS } from './yeasts-legacy';
+import { HOPS, MALTS, YEASTS, addMalt, hopId, maltId, removeCustom, yeastId } from './ingredients';
 
 describe('catalogues', () => {
   it('ont des identifiants et des noms uniques', () => {
@@ -12,11 +13,11 @@ describe('catalogues', () => {
   });
   it('ont des valeurs plausibles', () => {
     for (const m of MALTS) { expect(m.ebc).toBeGreaterThan(0); expect(m.extractPct).toBeGreaterThanOrEqual(20); expect(m.extractPct).toBeLessThanOrEqual(100); }
-    for (const y of YEASTS) { expect(y.attenuationPct).toBeGreaterThanOrEqual(60); expect(y.attenuationPct).toBeLessThanOrEqual(100); }
+    for (const y of YEASTS) if (y.attenuationPct !== undefined) { expect(y.attenuationPct).toBeGreaterThanOrEqual(10); expect(y.attenuationPct).toBeLessThanOrEqual(100); }
   });
   it('contiennent les fabricants demandés', () => {
     const brands = new Set([...MALTS, ...YEASTS].map((x) => x.brand));
-    for (const b of ['Best Malz', 'Dingemans', 'Lallemand', 'Wyeast', 'White Labs', 'Kveik']) expect(brands.has(b)).toBe(true);
+    for (const b of ['Best Malz', 'Dingemans', 'Lallemand', 'Wyeast', 'White Labs', 'Fermentis', "Mangrove Jack's", 'WHC']) expect(brands.has(b)).toBe(true);
   });
   it('ajoute et supprime un ingrédient personnalisé', () => {
     const id = addMalt({ name: 'Mon malt', ebc: 10, extractPct: 78 });
@@ -79,6 +80,36 @@ describe('catalogues', () => {
     }
     expect(hopId('etats-unis-citra')).toBe('etats-unis-citra');
     expect(hopId('inconnu')).toBe('inconnu');
+  });
+  it('les levures de départ sont exactement celles du fichier yeasts-depart.csv fourni (257 levures, 7 marques)', () => {
+    const { rows, errors } = parseYeasts(readFileSync(new URL('./yeasts-depart.csv', import.meta.url), 'utf8'));
+    const builtin = YEASTS.filter((y) => !y.custom);
+    expect(builtin).toHaveLength(257);
+    expect(rows.length + errors.length).toBe(257);
+    expect(errors.length).toBeLessThanOrEqual(1); // « M47 - Belgian Abbey » : atténuation illisible dans le fichier (« 72- diligently »), retenue à 72 %
+    const key = (x: { brand?: string; name: string }) => `${x.brand}|${x.name}`;
+    const byKey = new Map(builtin.map((y) => [key(y), y]));
+    for (const r of rows) {
+      const y = byKey.get(key(r))!;
+      expect(y, key(r)).toBeDefined();
+      if (r.attenuationPct === undefined) expect(y.attenuationPct).toBeUndefined();
+      else expect(y.attenuationPct).toBeCloseTo(r.attenuationPct, 1);
+      expect(!!y.lager).toBe(r.lager);
+      expect(y.tempC).toBe(r.tempC.replace(/°|\s/g, '').replace(/-/g, '–'));
+    }
+    expect(new Set(builtin.map((y) => y.brand))).toEqual(new Set(['Fermentis', 'Lallemand', 'Wyeast', 'White Labs', "Mangrove Jack's", 'WHC', 'Personnalisés']));
+    expect(builtin.filter((y) => y.attenuationPct === undefined)).toHaveLength(173);
+    expect(YEASTS.find((y) => y.id === 'fermentis-safale-us-05')).toMatchObject({ name: 'SafAle US-05', attenuationPct: 80, tempC: '18–26' });
+  });
+  it('les anciens identifiants de levures renvoient à la levure qui les remplace', () => {
+    expect(Object.keys(LEGACY_YEAST_IDS)).toHaveLength(56);
+    for (const [ancien, nouveau] of Object.entries(LEGACY_YEAST_IDS)) {
+      expect(YEASTS.some((y) => y.id === nouveau), `${ancien} -> ${nouveau}`).toBe(true);
+      expect(yeastId(ancien)).toBe(nouveau);
+    }
+    expect(yeastId('us05')).toBe('fermentis-safale-us-05');
+    expect(yeastId('fermentis-safale-us-05')).toBe('fermentis-safale-us-05');
+    expect(yeastId('inconnue')).toBe('inconnue');
   });
 });
 

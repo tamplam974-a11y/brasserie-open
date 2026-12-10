@@ -59,7 +59,7 @@ export function parseRecipesCsv(text: string): RecipeState[] | null {
     const styleRaw = first(i.style);
     const styleId = STYLES.find((s) => norm(s.id) === norm(styleRaw) || norm(s.name) === norm(styleRaw))?.id ?? d0.styleId;
     const yeastsFound = first(i.yeast).split('+').map((x) => x.trim()).filter(Boolean)
-      .map((n) => byName(YEASTS, n)?.id ?? addYeast({ name: n, attenuationPct: 75, tempC: '' }));
+      .map((n) => byName(YEASTS, n)?.id ?? addYeast({ name: n, tempC: '' }));
     const yeastId = yeastsFound[0] ?? d0.yeastId;
     const mrows: MaltRow[] = [], hrows: HopRow[] = [], mash: MashStep[] = [];
     for (const r of rs) {
