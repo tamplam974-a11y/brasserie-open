@@ -61,10 +61,10 @@ Les recettes, ingrédients et styles personnalisés sont enregistrés **dans le 
 
 ## Partager le code avec d'autres brasseurs
 
-Dépôt public : `https://github.com/Brasseur-Amateur/brasserie-open`. Pour partager :
+Dépôt public : `https://github.com/brasseur-amateur/brasserie-open`. Pour partager :
 
-- **le site** (le plus simple pour utiliser) : envoyez `https://Brasseur-Amateur.github.io/brasserie-open/` ;
-- **le code** : envoyez l'adresse du dépôt. Chacun peut cliquer sur **Code > Download ZIP**, ou taper `git clone https://github.com/Brasseur-Amateur/brasserie-open.git` puis `npm install` et `npm run dev` ;
+- **le site** (le plus simple pour utiliser) : envoyez `https://brasseur-amateur.github.io/brasserie-open/` ;
+- **le code** : envoyez l'adresse du dépôt. Chacun peut cliquer sur **Code > Download ZIP**, ou taper `git clone https://github.com/brasseur-amateur/brasserie-open.git` puis `npm install` et `npm run dev` ;
 - **leur propre version en ligne** : bouton **Fork** sur le dépôt, puis dans leur copie : onglet Actions (activer les workflows), Settings > Pages > Source « GitHub Actions ». Leur adresse sera `https://LEUR-PSEUDO.github.io/brasserie-open/` ;
 - **proposer une amélioration** : « Pull request » depuis leur fork ; vous choisissez d'accepter ou non.
 

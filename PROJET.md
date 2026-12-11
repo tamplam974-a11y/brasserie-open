@@ -217,3 +217,6 @@ Densimètre : convertisseur densité spécifique ↔ Brix (on tape l’une des v
 
 ## v0.60
 Onglet « Double mash » : calculateur indépendant des recettes (doublemash.ts). Le moût du premier empâtage sert de liquide au second ; bilan de sucre avec limite de densité en cuve, rinçage des deux lits réparti au mieux, volumes avant et après ébullition, densité et rendement obtenus, cuve nécessaire ; l’appli cherche la meilleure répartition du grain, la meilleure eau du premier empâtage et la durée d’ébullition nécessaire pour la densité visée. Même mise en page à deux colonnes que le turbid mash.
+
+## v0.61
+Adresse du site : le compte GitHub est renommé en « brasseur-amateur » ; le site devient https://brasseur-amateur.github.io/brasserie-open/ et le dépôt https://github.com/brasseur-amateur/brasserie-open. README.md et PARTAGE.md mis à jour. Les données mémorisées dans le navigateur ne suivent pas d’une adresse à l’autre : sauvegarde à exporter avant le renommage et à importer sur la nouvelle adresse.

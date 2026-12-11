@@ -2,7 +2,7 @@
 
 Outils gratuits pour le brassage amateur, en français : calculateur de recettes (DI, DF, alcool, IBU, couleur), bilan comparé au style, diagrammes d'arômes, empâtage et volumes d'eau, fiche de brassage imprimable, réfractomètre, dilution et concentration, carbonatation, suivi de densimètre connecté, import et export (BeerXML, CSV, HTML).
 
-**Utiliser le site : https://Brasseur-Amateur.github.io/brasserie-open/**
+**Utiliser le site : https://brasseur-amateur.github.io/brasserie-open/**
 
 ## Vos données
 
@@ -11,7 +11,7 @@ Elles restent dans votre navigateur, jamais sur un serveur. Pensez à l'onglet *
 ## Lancer sa propre copie
 
 ```bash
-git clone https://github.com/Brasseur-Amateur/brasserie-open.git
+git clone https://github.com/brasseur-amateur/brasserie-open.git
 cd brasserie-open
 npm install
 npm run dev      # http://localhost:5174
