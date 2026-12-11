@@ -214,3 +214,6 @@ Levures de départ remplacées par la liste fournie (src/data/yeasts-depart.csv 
 
 ## v0.59
 Densimètre : convertisseur densité spécifique ↔ Brix (on tape l’une des valeurs, l’autre se calcule ; moût non fermenté).
+
+## v0.60
+Onglet « Double mash » : calculateur indépendant des recettes (doublemash.ts). Le moût du premier empâtage sert de liquide au second ; bilan de sucre avec limite de densité en cuve, rinçage des deux lits réparti au mieux, volumes avant et après ébullition, densité et rendement obtenus, cuve nécessaire ; l’appli cherche la meilleure répartition du grain, la meilleure eau du premier empâtage et la durée d’ébullition nécessaire pour la densité visée. Même mise en page à deux colonnes que le turbid mash.
