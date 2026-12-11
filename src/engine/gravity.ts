@@ -33,6 +33,11 @@ export function sgToPlato(sg: number): number {
   return -616.868 + 1111.14 * sg - 630.272 * sg ** 2 + 135.997 * sg ** 3;
 }
 
+/** Densité (SG) vers Brix : pour un moût sans alcool, Brix et Plato sont pratiquement identiques. */
+export function sgToBrix(sg: number): number {
+  return sgToPlato(sg);
+}
+
 /**
  * Brix vers SG. Pour un moût sans alcool, Brix et Plato sont
  * pratiquement identiques : on réutilise la même conversion.

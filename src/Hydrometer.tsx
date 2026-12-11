@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { correctGravityForTemperature } from './engine';
+import { brixToSg, correctGravityForTemperature, sgToBrix } from './engine';
 import { analyze, mergeReadings, parseReadings, type Reading } from './hydrometer';
 import { compute, type RecipeState } from './library';
 
@@ -51,6 +51,12 @@ export default function Hydrometer({ recipe }: { recipe: RecipeState | null }) {
   const [url, setUrl] = useState('');
   const [note, setNote] = useState('');
   const [man, setMan] = useState({ when: '', sg: '', temp: '' });
+  // Convertisseur densité spécifique <-> Brix : on saisit l'un, l'autre se calcule
+  const sgOf = (t: string) => { const v = num(t); const x = v >= 1000 ? v / 1000 : v; return x >= 1 && x <= 1.2 ? x : null; };
+  const brixOf = (t: string) => { const v = num(t); return v >= 0 && v <= 45 ? v : null; };
+  const [cv, setCv] = useState(() => ({ sg: '1,050', brix: f(sgToBrix(1.05), 1) }));
+  const onSg = (t: string) => { const v = sgOf(t); setCv({ sg: t, brix: v === null ? '' : f(sgToBrix(v), 1) }); };
+  const onBrix = (t: string) => { const v = brixOf(t); setCv({ brix: t, sg: v === null ? '' : f(brixToSg(v), 3) }); };
   // Correction de la lecture du densimètre selon la température
   const [ct, setCt] = useState({ sg: '1,050', temp: '25', calib: '20', unit: 'C' as 'C' | 'F' });
   const toC = (x: number) => (ct.unit === 'F' ? ((x - 32) * 5) / 9 : x);
@@ -121,6 +127,16 @@ export default function Hydrometer({ recipe }: { recipe: RecipeState | null }) {
             <button className="add" onClick={addCorrected}>Ajouter ce relevé corrigé aux relevés du densimètre</button>
           </>
         ) : <p className="hint">Saisissez une densité entre 0,980 et 1,200 et les deux températures.</p>}
+      </section>
+      <section>
+        <h2>Convertisseur densité spécifique ↔ Brix</h2>
+        <p className="hint">Tapez l’une des deux valeurs : l’autre se calcule. Valable pour un moût non fermenté (sans alcool) ; pour un moût en fermentation, utilisez l’onglet Réfractomètre, qui corrige l’effet de l’alcool.</p>
+        <div className="two">
+          <label className="field"><span>Densité spécifique (SG)</span>
+            <input aria-label="Densité spécifique (SG)" inputMode="decimal" value={cv.sg} onChange={(e) => onSg(e.target.value)} /></label>
+          <label className="field"><span>Brix (°Bx)</span>
+            <input aria-label="Brix (°Bx)" inputMode="decimal" value={cv.brix} onChange={(e) => onBrix(e.target.value)} /></label>
+        </div>
       </section>
       <section>
         <h2>Densimètre connecté</h2>

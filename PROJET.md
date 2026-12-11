@@ -211,3 +211,6 @@ Houblons de départ : le fichier définitif remplace celui de la version 0.56 (2
 
 ## v0.58
 Levures de départ remplacées par la liste fournie (src/data/yeasts-depart.csv converti en src/data/yeasts.ts : 257 levures, marques Fermentis, Lallemand, Wyeast, White Labs, Mangrove Jack’s, WHC et Personnalisés). L’atténuation devient facultative (173 levures du fichier n’en ont pas) : elle s’affiche « non précisée » et le calcul suppose 75 %, comme sans levure ; l’import CSV accepte une atténuation vide (valeur lue à partir de 10 %). Plages d’atténuation et de température (« 78-82 », « 18-24° ») ramenées à leur milieu et à « 18–24 ». Les anciens identifiants (génériques, Wyeast, White Labs, Lallemand, Kveik) renvoient à la levure qui les remplace (src/data/yeasts-legacy.ts) ; au premier chargement, les levures personnalisées identiques à une levure de départ sont fusionnées avec elle, comme pour les malts et les houblons. Recette de départ : SafAle US-05.
+
+## v0.59
+Densimètre : convertisseur densité spécifique ↔ Brix (on tape l’une des valeurs, l’autre se calcule ; moût non fermenté).

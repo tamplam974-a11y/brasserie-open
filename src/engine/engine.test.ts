@@ -1,3 +1,4 @@
+import { sgToBrix } from './gravity';
 import { describe, expect, it } from 'vitest';
 import {
   abvSimple,
@@ -298,5 +299,20 @@ describe('mash hopping', () => {
     const mash = calcRecipe({ ...base, hops: [{ ...h, mash: true }] }).ibu;
     expect(mash / boil).toBeCloseTo(0.2, 10);
     expect(mash).toBeGreaterThan(0);
+  });
+});
+
+describe('conversion densité et Brix', () => {
+  it('donne les valeurs usuelles pour un moût sans alcool', () => {
+    expect(sgToBrix(1.05)).toBeCloseTo(12.4, 1);
+    expect(sgToBrix(1.04)).toBeCloseTo(10, 1);
+    expect(sgToBrix(1.06)).toBeCloseTo(14.7, 1);
+    expect(sgToBrix(1)).toBeCloseTo(0, 1);
+    expect(brixToSg(10)).toBeCloseTo(1.04, 3);
+    expect(brixToSg(12)).toBeCloseTo(1.0483, 3);
+  });
+  it('se renvoie à lui-même dans les deux sens', () => {
+    for (const sg of [1.01, 1.035, 1.05, 1.072, 1.09, 1.11]) expect(brixToSg(sgToBrix(sg))).toBeCloseTo(sg, 3);
+    for (const bx of [2, 8, 12.5, 18, 24]) expect(sgToBrix(brixToSg(bx))).toBeCloseTo(bx, 1);
   });
 });
